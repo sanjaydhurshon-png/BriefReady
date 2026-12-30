@@ -4,9 +4,14 @@ import { BrandMark } from './BrandMark';
 interface WelcomePanelProps {
   onStartBrief: () => void;
   onTryExample: () => void;
+  onTryLiveDemo?: () => void;
 }
 
-export function WelcomePanel({ onStartBrief, onTryExample }: WelcomePanelProps) {
+export function WelcomePanel({
+  onStartBrief,
+  onTryExample,
+  onTryLiveDemo,
+}: WelcomePanelProps) {
   return (
     <div className="br-step-enter mx-auto flex min-h-[calc(100vh-3rem)] max-w-4xl flex-col justify-center px-6 py-12">
       <div className="mb-10">
@@ -25,15 +30,24 @@ export function WelcomePanel({ onStartBrief, onTryExample }: WelcomePanelProps) 
         <button
           type="button"
           onClick={onStartBrief}
-          className="inline-flex items-center gap-2 rounded-lg bg-[#0F172A] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#1E293B] dark:bg-indigo-500 dark:text-white dark:hover:bg-indigo-400"
+          className="inline-flex items-center gap-2 rounded-md bg-[#1E40AF] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#1E3A8A] dark:bg-[#3B82F6] dark:text-[#0E1116] dark:hover:bg-[#60A5FA]"
         >
           Start a brief
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </button>
+        {onTryLiveDemo && (
+          <button
+            type="button"
+            onClick={onTryLiveDemo}
+            className="inline-flex items-center gap-2 rounded-md border border-[#1E40AF]/30 bg-white px-5 py-2.5 text-sm font-medium text-[#1E40AF] transition-colors hover:bg-blue-50/60 dark:border-[#60A5FA]/40 dark:bg-[#151922] dark:text-[#60A5FA] dark:hover:bg-[#1C2230]"
+          >
+            Try live demo (conflict catch)
+          </button>
+        )}
         <button
           type="button"
           onClick={onTryExample}
-          className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-medium text-slate-800 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
+          className="inline-flex items-center gap-2 rounded-md border border-[#E2E0D8] bg-white px-5 py-2.5 text-sm font-medium text-[#14181F] transition-colors hover:bg-[#EFEDE6] dark:border-[#262C38] dark:bg-[#151922] dark:text-[#F1F3F5] dark:hover:bg-[#1C2230]"
         >
           Try an example
         </button>

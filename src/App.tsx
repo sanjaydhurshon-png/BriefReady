@@ -362,6 +362,32 @@ export default function App() {
     }
   };
 
+  const handleTryLiveDemo = () => {
+    saveHasSeenWelcome();
+    setGuestMode(true);
+    setShowAuthScreen(false);
+    setShowWelcome(false);
+    const sample =
+      SAMPLE_REQUESTS.find((s) => s.id === 'conflicting-deadlines') ?? SAMPLE_REQUESTS[0];
+    const analysis = analyzeClientRequest(sample.text);
+    const demoDraft: BriefDraft = {
+      ...createEmptyDraft(sample.suggestedTitle, sample.text),
+      analyzedRequest: sample.text,
+      hasAnalyzed: true,
+      activeStep: 2,
+      ...analysis,
+    };
+    setDrafts((prev) => [demoDraft, ...prev]);
+    setActiveDraftId(demoDraft.id);
+    if (firebaseUser) {
+      setSaveState('saving');
+      void saveCloudBrief(firebaseUser.uid, demoDraft, true)
+        .then(() => setSaveState('saved'))
+        .catch(() => setSaveState('error'));
+    }
+    showToast('Loaded live demo: conflicting deadlines flagged with exact source quotes.');
+  };
+
   const handleSignOut = async () => {
     try {
       await signOut(auth);
@@ -724,9 +750,10 @@ export default function App() {
           onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
           onGoogleAuthenticated={handleGoogleAuthenticated}
           onContinueGuest={handleContinueGuest}
+          onTryLiveDemo={handleTryLiveDemo}
         />
       ) : showWelcome ? (
-        <div className="min-h-screen bg-[#FAF9F6] text-slate-900 dark:bg-[#0B1120] dark:text-slate-100">
+        <div className="min-h-screen bg-[#F7F6F2] text-[#14181F] dark:bg-[#0E1116] dark:text-[#F1F3F5]">
           <div className="absolute right-4 top-4 flex items-center gap-2">
             {session ? (
               <button
@@ -753,10 +780,14 @@ export default function App() {
               {theme === 'dark' ? 'Light mode' : 'Dark mode'}
             </button>
           </div>
-          <WelcomePanel onStartBrief={handleStartBrief} onTryExample={handleTryExample} />
+          <WelcomePanel
+            onStartBrief={handleStartBrief}
+            onTryExample={handleTryExample}
+            onTryLiveDemo={handleTryLiveDemo}
+          />
         </div>
       ) : (
-        <div className="flex min-h-screen bg-[#FAF9F6] text-slate-900 dark:bg-[#0B1120] dark:text-slate-100">
+        <div className="flex min-h-screen bg-[#F7F6F2] text-[#14181F] dark:bg-[#0E1116] dark:text-[#F1F3F5]">
           <Sidebar
             drafts={drafts}
             activeDraftId={activeDraftId}

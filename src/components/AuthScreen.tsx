@@ -25,6 +25,7 @@ interface AuthScreenProps {
   onToggleTheme: () => void;
   onGoogleAuthenticated: (user: User) => Promise<void>;
   onContinueGuest: () => void;
+  onTryLiveDemo?: () => void;
 }
 
 const SPRING_SNAPPY = { type: 'spring' as const, stiffness: 420, damping: 34 };
@@ -93,6 +94,7 @@ export function AuthScreen({
   onToggleTheme,
   onGoogleAuthenticated,
   onContinueGuest,
+  onTryLiveDemo,
 }: AuthScreenProps) {
   const [isSigningIn, setIsSigningIn] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -219,13 +221,25 @@ export function AuthScreen({
               <span className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
             </div>
 
-            <button
-              type="button"
-              onClick={onContinueGuest}
-              className="flex w-full items-center justify-center rounded-xl bg-[#0F172A] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#1E293B] dark:bg-indigo-500 dark:hover:bg-indigo-400"
-            >
-              Try workspace locally as guest
-            </button>
+            <div className="space-y-2.5">
+              {onTryLiveDemo && (
+                <button
+                  type="button"
+                  onClick={onTryLiveDemo}
+                  className="flex w-full items-center justify-center gap-2 rounded-md bg-[#1E40AF] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#1E3A8A] dark:bg-[#3B82F6] dark:text-[#0E1116] dark:hover:bg-[#60A5FA]"
+                >
+                  <GitCompareArrows className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  Try live demo (conflict catch)
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={onContinueGuest}
+                className="flex w-full items-center justify-center rounded-md border border-[#E2E0D8] bg-[#F7F6F2] px-4 py-2.5 text-sm font-medium text-[#14181F] transition-colors hover:bg-[#EFEDE6] dark:border-[#262C38] dark:bg-[#1C2230] dark:text-[#F1F3F5] dark:hover:bg-[#262C38]"
+              >
+                Try workspace locally as guest
+              </button>
+            </div>
 
             <div className="mt-5 flex items-start gap-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
               <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
