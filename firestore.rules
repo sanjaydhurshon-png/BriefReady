@@ -2,7 +2,7 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Global default-deny safety net
+    // Global default-deny safety net (covers test/connection and all unmatched paths)
     match /{document=**} {
       allow read, write: if false;
     }
@@ -37,7 +37,14 @@ service cloud.firestore {
     }
 
     function isBoundedList(val, maxLen) {
-      return val is list && val.size() <= maxLen && (val.size() == 0 || val[0] is map);
+      return val is list
+        && val.size() <= maxLen
+        && (val.size() == 0 || (val[0] is map && (val.size() == 1 || val[val.size() - 1] is map)));
+    }
+
+    function isSafeOptionalHttpsUrl(val, maxLen) {
+      return isBoundedString(val, 0, maxLen)
+        && (val == '' || val.matches('^https://.*'));
     }
 
     // ---- Entity Validation Blueprints ----
@@ -49,7 +56,7 @@ service cloud.firestore {
         && isValidId(data.uid)
         && isBoundedString(data.displayName, 1, 120)
         && isBoundedString(data.email, 3, 254)
-        && (!('photoURL' in data) || isBoundedString(data.photoURL, 0, 500))
+        && (!('photoURL' in data) || isSafeOptionalHttpsUrl(data.photoURL, 500))
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }
@@ -101,6 +108,10 @@ service cloud.firestore {
 
     function isValidSnapshotData(d) {
       return d is map
+        && d.keys().hasAll([
+          'title', 'originalRequest', 'analyzedRequest',
+          'confirmed', 'unclear', 'missing', 'needsReview', 'deliverables', 'questions'
+        ])
         && d.keys().hasOnly([
           'title', 'originalRequest', 'analyzedRequest',
           'confirmed', 'unclear', 'missing', 'needsReview', 'deliverables', 'questions'

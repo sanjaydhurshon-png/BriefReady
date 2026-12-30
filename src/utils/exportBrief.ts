@@ -137,11 +137,16 @@ export function formatBriefAsMarkdown(draft: BriefDraft): string {
   lines.push('');
 
   if (inc.originalRequest) {
+    const content = draft.originalRequest || '(Empty)';
+    // Dynamic fence length prevents embedded backtick runs from breaking out of the code block
+    const backtickRuns = content.match(/`+/g);
+    const maxRun = backtickRuns ? Math.max(...backtickRuns.map((r) => r.length)) : 0;
+    const fence = '`'.repeat(Math.max(3, maxRun + 1));
     lines.push('## Original client request');
     lines.push('');
-    lines.push('```text');
-    lines.push(draft.originalRequest || '(Empty)');
-    lines.push('```');
+    lines.push(`${fence}text`);
+    lines.push(content);
+    lines.push(fence);
     lines.push('');
   }
 
@@ -330,7 +335,7 @@ export function downloadFile(
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
-  URL.revokeObjectURL(url);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export function downloadTextFile(filename: string, content: string): void {
