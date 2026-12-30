@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
+import { onAuthStateChanged, signOut, User } from 'firebase/auth';
 import {
   BriefDraft,
   ExportSectionPrefs,
@@ -24,11 +25,20 @@ import {
   ThemeMode,
 } from './storage/draftStorage';
 import {
+  DEFAULT_NOTIFICATION_EMAIL,
   loadSnapshotsByDraft,
-  loadUserSession,
   saveSnapshotsByDraft,
-  saveUserSession,
 } from './storage/workspaceExtras';
+import { auth } from './firebase/config';
+import {
+  deleteCloudBrief,
+  deleteCloudSnapshot,
+  listBriefSnapshots,
+  listUserBriefs,
+  saveCloudBrief,
+  saveCloudSnapshot,
+  upsertUserProfile,
+} from './firebase/firestoreService';
 import { calculateScopeReadiness } from './utils/readiness';
 import {
   copyTextSafely,
@@ -63,10 +73,24 @@ const STEP_TRANSITION = {
   transition: { duration: 0.2, ease: [0.16, 1, 0.3, 1] as const },
 };
 
+function userToSession(user: User): LocalUserSession {
+  return {
+    id: user.uid,
+    name: user.displayName?.trim() || user.email?.split('@')[0] || 'Workspace Member',
+    email: user.email || '',
+    provider: 'local',
+    signedInAt: new Date().toISOString(),
+    notificationEmail: DEFAULT_NOTIFICATION_EMAIL,
+  };
+}
+
 export default function App() {
   const [theme, setTheme] = useState<ThemeMode>(() => loadTheme());
-  const [session, setSession] = useState<LocalUserSession | null>(() => loadUserSession());
-  const [showAuthScreen, setShowAuthScreen] = useState<boolean>(() => !loadUserSession() && !loadHasSeenWelcome());
+  const [authReady, setAuthReady] = useState(false);
+  const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
+  const [session, setSession] = useState<LocalUserSession | null>(null);
+  const [guestMode, setGuestMode] = useState<boolean>(() => loadHasSeenWelcome());
+  const [showAuthScreen, setShowAuthScreen] = useState<boolean>(false);
 
   const [drafts, setDrafts] = useState<BriefDraft[]>(() => loadDrafts());
   const [activeDraftId, setActiveDraftId] = useState<string | null>(() => {
@@ -75,6 +99,7 @@ export default function App() {
     if (savedId && existing.some((d) => d.id === savedId)) return savedId;
     return existing[0]?.id ?? null;
   });
+  const [isLoadingCloud, setIsLoadingCloud] = useState(false);
   const [showWelcome, setShowWelcome] = useState<boolean>(false);
 
   const [snapshotsByDraft, setSnapshotsByDraft] = useState<Record<string, BriefSnapshot[]>>(() =>
@@ -106,7 +131,10 @@ export default function App() {
   // Toast with undo
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const toastTimerRef = useRef<number | null>(null);
-  const saveTimerRef = useRef<number | null>(null);
+  const localSaveTimerRef = useRef<number | null>(null);
+  const cloudDirtyIdsRef = useRef<Set<string>>(new Set());
+  const cloudSaveTimerRef = useRef<number | null>(null);
+  const loadedUidRef = useRef<string | null>(null);
 
   const showToast = useCallback((text: string, undo?: { label?: string; onUndo: () => void }) => {
     if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
@@ -120,6 +148,54 @@ export default function App() {
       setToast(null);
     }, undo ? 6500 : 3200);
   }, []);
+
+  // Load cloud workspace briefs for an authenticated Firebase user
+  const hydrateCloudWorkspace = useCallback(async (user: User) => {
+    if (loadedUidRef.current === user.uid) return;
+    loadedUidRef.current = user.uid;
+    setIsLoadingCloud(true);
+    try {
+      await upsertUserProfile(user);
+      const cloudBriefs = await listUserBriefs(user.uid);
+      setDrafts(cloudBriefs);
+      const savedActive = loadActiveDraftId();
+      const nextActive =
+        savedActive && cloudBriefs.some((b) => b.id === savedActive)
+          ? savedActive
+          : cloudBriefs[0]?.id ?? null;
+      setActiveDraftId(nextActive);
+      setShowWelcome(cloudBriefs.length === 0);
+      setShowAuthScreen(false);
+    } catch {
+      showToast('Could not load cloud briefs right now. Please try refreshing.');
+    } finally {
+      setIsLoadingCloud(false);
+    }
+  }, [showToast]);
+
+  // Real Firebase Auth readiness gate
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      setFirebaseUser(user);
+      if (user) {
+        setSession(userToSession(user));
+        setGuestMode(false);
+        void hydrateCloudWorkspace(user);
+      } else {
+        loadedUidRef.current = null;
+        setSession(null);
+        // Load guest drafts if the user previously entered guest mode
+        const local = loadDrafts();
+        setDrafts(local);
+        setActiveDraftId(local[0]?.id ?? null);
+        if (!loadHasSeenWelcome() && local.length === 0) {
+          setShowAuthScreen(true);
+        }
+      }
+      setAuthReady(true);
+    });
+    return unsubscribe;
+  }, [hydrateCloudWorkspace]);
 
   // Sync Tailwind v4 dark class
   useEffect(() => {
@@ -141,31 +217,76 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  // Autosave drafts to localStorage
+  // Debounced persistence: Firestore when signed in, localStorage when guest
   const isFirstRenderRef = useRef(true);
   useEffect(() => {
     if (isFirstRenderRef.current) {
       isFirstRenderRef.current = false;
       return;
     }
+
+    if (firebaseUser) {
+      if (cloudDirtyIdsRef.current.size === 0) return;
+      setSaveState('saving');
+      if (cloudSaveTimerRef.current) window.clearTimeout(cloudSaveTimerRef.current);
+      cloudSaveTimerRef.current = window.setTimeout(() => {
+        const idsToSave = Array.from(cloudDirtyIdsRef.current);
+        cloudDirtyIdsRef.current.clear();
+        const uid = firebaseUser.uid;
+        void Promise.all(
+          idsToSave.map((id) => {
+            const target = drafts.find((d) => d.id === id);
+            return target ? saveCloudBrief(uid, target) : Promise.resolve();
+          })
+        )
+          .then(() => setSaveState('saved'))
+          .catch(() => setSaveState('error'));
+      }, 1200);
+      return () => {
+        if (cloudSaveTimerRef.current) window.clearTimeout(cloudSaveTimerRef.current);
+      };
+    }
+
+    // Guest local autosave
     setSaveState('saving');
-    if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current);
-    saveTimerRef.current = window.setTimeout(() => {
+    if (localSaveTimerRef.current) window.clearTimeout(localSaveTimerRef.current);
+    localSaveTimerRef.current = window.setTimeout(() => {
       const ok = saveDrafts(drafts);
       setSaveState(ok ? 'saved' : 'error');
     }, 240);
     return () => {
-      if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current);
+      if (localSaveTimerRef.current) window.clearTimeout(localSaveTimerRef.current);
     };
-  }, [drafts]);
+  }, [drafts, firebaseUser]);
 
   useEffect(() => {
     saveActiveDraftId(activeDraftId);
   }, [activeDraftId]);
 
+  // Persist guest snapshots locally
   useEffect(() => {
-    saveSnapshotsByDraft(snapshotsByDraft);
-  }, [snapshotsByDraft]);
+    if (!firebaseUser) {
+      saveSnapshotsByDraft(snapshotsByDraft);
+    }
+  }, [snapshotsByDraft, firebaseUser]);
+
+  // Fetch cloud snapshots when opening Snapshots modal
+  useEffect(() => {
+    if (!snapshotsOpen || !firebaseUser || !activeDraftId) return;
+    let cancelled = false;
+    void listBriefSnapshots(firebaseUser.uid, activeDraftId)
+      .then((snaps) => {
+        if (!cancelled) {
+          setSnapshotsByDraft((prev) => ({ ...prev, [activeDraftId]: snaps }));
+        }
+      })
+      .catch(() => {
+        if (!cancelled) showToast('Could not load cloud snapshots.');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [snapshotsOpen, firebaseUser, activeDraftId, showToast]);
 
   const activeDraft = useMemo(() => {
     if (!activeDraftId) return null;
@@ -179,9 +300,16 @@ export default function App() {
 
   const activeSnapshots = activeDraft ? snapshotsByDraft[activeDraft.id] ?? [] : [];
 
+  const markDirty = useCallback((draftId: string) => {
+    if (firebaseUser) {
+      cloudDirtyIdsRef.current.add(draftId);
+    }
+  }, [firebaseUser]);
+
   const updateActiveDraft = useCallback(
     (updater: (draft: BriefDraft) => BriefDraft) => {
       if (!activeDraftId) return;
+      markDirty(activeDraftId);
       setDrafts((prev) =>
         prev.map((d) =>
           d.id === activeDraftId
@@ -190,7 +318,7 @@ export default function App() {
         )
       );
     },
-    [activeDraftId]
+    [activeDraftId, markDirty]
   );
 
   const isOutOfDate = Boolean(
@@ -198,46 +326,69 @@ export default function App() {
   );
 
   // Auth actions
-  const handleAuthenticated = (nextSession: LocalUserSession, openEmailNotice: boolean) => {
+  const handleGoogleAuthenticated = async (user: User) => {
     saveHasSeenWelcome();
-    saveUserSession(nextSession);
-    setSession(nextSession);
-    setShowAuthScreen(false);
-    setShowWelcome(drafts.length === 0);
-    if (openEmailNotice) {
-      setEmailModal({ open: true, tab: 'login' });
-    }
-    showToast(`Signed in as ${nextSession.name}.`);
+    setGuestMode(false);
+    setSession(userToSession(user));
+    setFirebaseUser(user);
+    await hydrateCloudWorkspace(user);
+    showToast(`Signed in as ${user.displayName || user.email || 'Google user'}.`);
   };
 
   const handleContinueGuest = () => {
     saveHasSeenWelcome();
+    setGuestMode(true);
     setShowAuthScreen(false);
-    if (drafts.length === 0) {
+    const local = loadDrafts();
+    setDrafts(local);
+    setActiveDraftId(local[0]?.id ?? null);
+    if (local.length === 0) {
       setShowWelcome(true);
     }
   };
 
-  const handleSignOut = () => {
-    saveUserSession(null);
+  const handleSignOut = async () => {
+    try {
+      await signOut(auth);
+    } catch {
+      // Ignore sign-out failure
+    }
+    loadedUidRef.current = null;
+    setFirebaseUser(null);
     setSession(null);
-    setShowAuthScreen(true);
+    setGuestMode(false);
     setShowWelcome(false);
+    setShowAuthScreen(true);
   };
 
-  // Welcome actions
+  // Brief creation helper (persists to Firestore immediately when signed in)
+  const createAndActivateDraft = useCallback(
+    (draft: BriefDraft) => {
+      setDrafts((prev) => [draft, ...prev]);
+      setActiveDraftId(draft.id);
+      if (firebaseUser) {
+        setSaveState('saving');
+        void saveCloudBrief(firebaseUser.uid, draft, true)
+          .then(() => setSaveState('saved'))
+          .catch(() => {
+            setSaveState('error');
+            showToast('Could not save new brief to the cloud.');
+          });
+      }
+    },
+    [firebaseUser, showToast]
+  );
+
   const handleStartBrief = () => {
     saveHasSeenWelcome();
     setShowWelcome(false);
-    const next = createEmptyDraft('Untitled brief');
-    setDrafts((prev) => [next, ...prev]);
-    setActiveDraftId(next.id);
+    createAndActivateDraft(createEmptyDraft('Untitled brief'));
   };
 
   const handleTryExample = () => {
     saveHasSeenWelcome();
     setShowWelcome(false);
-    const sample = SAMPLE_REQUESTS[2]; // Showcase conflicting deadlines right away for wow-factor
+    const sample = SAMPLE_REQUESTS[2];
     const result = analyzeClientRequest(sample.text);
     const next: BriefDraft = {
       ...createEmptyDraft(sample.suggestedTitle, sample.text),
@@ -247,20 +398,18 @@ export default function App() {
       hasUserEdits: false,
       activeStep: 2,
     };
-    setDrafts((prev) => [next, ...prev]);
-    setActiveDraftId(next.id);
+    createAndActivateDraft(next);
   };
 
   const handleNewBrief = () => {
     saveHasSeenWelcome();
     setShowWelcome(false);
     setShowAuthScreen(false);
-    const next = createEmptyDraft('Untitled brief');
-    setDrafts((prev) => [next, ...prev]);
-    setActiveDraftId(next.id);
+    createAndActivateDraft(createEmptyDraft('Untitled brief'));
   };
 
   const handleRenameDraft = (id: string, title: string) => {
+    markDirty(id);
     setDrafts((prev) =>
       prev.map((d) => (d.id === id ? { ...d, title, updatedAt: new Date().toISOString() } : d))
     );
@@ -273,15 +422,27 @@ export default function App() {
     const prevActive = activeDraftId;
     const remaining = drafts.filter((d) => d.id !== deleted.id);
 
+    cloudDirtyIdsRef.current.delete(deleted.id);
     setDrafts(remaining);
     if (activeDraftId === deleted.id) setActiveDraftId(remaining[0]?.id ?? null);
     setPendingDeleteDraft(null);
+
+    if (firebaseUser) {
+      void deleteCloudBrief(firebaseUser.uid, deleted.id).catch(() =>
+        showToast('Could not delete brief from cloud.')
+      );
+    }
 
     showToast(`Deleted "${deleted.title || 'Untitled brief'}".`, {
       label: 'Undo',
       onUndo: () => {
         setDrafts(prevDrafts);
         setActiveDraftId(prevActive);
+        if (firebaseUser) {
+          void saveCloudBrief(firebaseUser.uid, deleted, true).catch(() =>
+            showToast('Could not restore brief to cloud.')
+          );
+        }
       },
     });
   };
@@ -290,6 +451,7 @@ export default function App() {
     (draft: BriefDraft, switchToReview = true) => {
       if (!draft.originalRequest.trim()) return;
       const result = analyzeClientRequest(draft.originalRequest);
+      markDirty(draft.id);
       setDrafts((prev) =>
         prev.map((d) =>
           d.id === draft.id
@@ -305,9 +467,9 @@ export default function App() {
             : d
         )
       );
-      showToast('Draft analysed locally. Review quotes before sharing.');
+      showToast('Draft analysed. Review quotes before sharing.');
     },
-    [showToast]
+    [markDirty, showToast]
   );
 
   const handleGenerateOrReanalyse = () => {
@@ -348,7 +510,7 @@ export default function App() {
     return false;
   };
 
-  // Snapshot handlers
+  // Snapshot handlers (Firestore when signed in, localStorage when guest)
   const handleSaveSnapshot = (label: string) => {
     if (!activeDraft || !readiness) return;
     const snap: BriefSnapshot = {
@@ -376,7 +538,14 @@ export default function App() {
       ...prev,
       [activeDraft.id]: [snap, ...(prev[activeDraft.id] ?? [])],
     }));
-    showToast(`Saved snapshot "${label}".`);
+
+    if (firebaseUser) {
+      void saveCloudSnapshot(firebaseUser.uid, activeDraft.id, snap)
+        .then(() => showToast(`Saved snapshot "${label}" to cloud.`))
+        .catch(() => showToast('Could not save snapshot to cloud.'));
+    } else {
+      showToast(`Saved snapshot "${label}".`);
+    }
   };
 
   const handleRestoreSnapshot = (snap: BriefSnapshot) => {
@@ -397,10 +566,14 @@ export default function App() {
       ...prev,
       [activeDraft.id]: (prev[activeDraft.id] ?? []).filter((s) => s.id !== id),
     }));
+    if (firebaseUser) {
+      void deleteCloudSnapshot(firebaseUser.uid, activeDraft.id, id).catch(() =>
+        showToast('Could not delete snapshot from cloud.')
+      );
+    }
     showToast('Snapshot deleted.');
   };
 
-  // Command palette commands
   const commands: CommandItem[] = [
     { id: 'new', label: 'Create new brief', group: 'Workspace', onRun: handleNewBrief },
     {
@@ -481,13 +654,15 @@ export default function App() {
     },
     {
       id: 'auth',
-      label: session ? 'Sign out / Switch account' : 'Open login / Google sign-in',
+      label: session ? 'Sign out' : 'Sign in with Google',
       group: 'Account',
-      onRun: () => (session ? handleSignOut() : setShowAuthScreen(true)),
+      onRun: () => {
+        if (session) void handleSignOut();
+        else setShowAuthScreen(true);
+      },
     },
   ];
 
-  // Top bar primary action follows current step
   const getPrimaryAction = () => {
     if (!activeDraft) return { label: 'New brief', disabled: false, onClick: handleNewBrief };
     if (activeDraft.activeStep === 1) {
@@ -514,35 +689,45 @@ export default function App() {
 
   const primaryAction = getPrimaryAction();
 
+  // Brief loading state during initial auth/cloud hydration
+  if (!authReady || isLoadingCloud) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#FAF9F6] text-slate-700 dark:bg-[#0B1120] dark:text-slate-200">
+        <div className="flex items-center gap-3 text-sm">
+          <div className="h-4 w-4 animate-spin rounded-full border-2 border-indigo-600 border-t-transparent dark:border-indigo-400" />
+          <span>{isLoadingCloud ? 'Loading your cloud workspace…' : 'Starting BriefReady…'}</span>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <MotionConfig reducedMotion="user">
-      {showAuthScreen ? (
-        <>
-          <AuthScreen
-            theme={theme}
-            onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
-            onAuthenticated={handleAuthenticated}
-            onContinueGuest={handleContinueGuest}
-          />
-          <EmailComposerModal
-            open={emailModal.open}
-            initialTab={emailModal.tab}
-            draft={activeDraft}
-            session={session}
-            onClose={() => setEmailModal((prev) => ({ ...prev, open: false }))}
-            onCopy={(text, label) => handleCopyWithFallback(text, label, label)}
-          />
-        </>
+      {showAuthScreen || (!firebaseUser && !guestMode) ? (
+        <AuthScreen
+          theme={theme}
+          onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+          onGoogleAuthenticated={handleGoogleAuthenticated}
+          onContinueGuest={handleContinueGuest}
+        />
       ) : showWelcome ? (
         <div className="min-h-screen bg-[#FAF9F6] text-slate-900 dark:bg-[#0B1120] dark:text-slate-100">
           <div className="absolute right-4 top-4 flex items-center gap-2">
-            {!session && (
+            {session ? (
+              <button
+                type="button"
+                onClick={() => void handleSignOut()}
+                className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+              >
+                Sign out
+              </button>
+            ) : (
               <button
                 type="button"
                 onClick={() => setShowAuthScreen(true)}
                 className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
               >
-                Sign in
+                Sign in with Google
               </button>
             )}
             <button
@@ -554,14 +739,6 @@ export default function App() {
             </button>
           </div>
           <WelcomePanel onStartBrief={handleStartBrief} onTryExample={handleTryExample} />
-          <EmailComposerModal
-            open={emailModal.open}
-            initialTab={emailModal.tab}
-            draft={activeDraft}
-            session={session}
-            onClose={() => setEmailModal((prev) => ({ ...prev, open: false }))}
-            onCopy={(text, label) => handleCopyWithFallback(text, label, label)}
-          />
         </div>
       ) : (
         <div className="flex min-h-screen bg-[#FAF9F6] text-slate-900 dark:bg-[#0B1120] dark:text-slate-100">
@@ -580,7 +757,7 @@ export default function App() {
               if (activeDraft && activeDraft.hasAnalyzed) handleSetStep(2);
             }}
             onOpenAuth={() => setShowAuthScreen(true)}
-            onSignOut={handleSignOut}
+            onSignOut={() => void handleSignOut()}
             onOpenLoginNotice={() => setEmailModal({ open: true, tab: 'login' })}
           />
 
@@ -625,7 +802,9 @@ export default function App() {
                       No active brief
                     </h1>
                     <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-                      Create a new brief to paste a client request, or press ⌘K / Ctrl+K for quick actions.
+                      {firebaseUser
+                        ? 'Create your first cloud-synced brief to get started.'
+                        : 'Create a new brief to paste a client request, or press ⌘K / Ctrl+K for quick actions.'}
                     </p>
                     <button
                       type="button"
@@ -1021,7 +1200,9 @@ export default function App() {
           <ConfirmModal
             open={Boolean(pendingDeleteDraft)}
             title="Delete draft?"
-            description={`Delete "${pendingDeleteDraft?.title || 'Untitled brief'}" from this browser? You will have a moment to undo after deleting.`}
+            description={`Delete "${pendingDeleteDraft?.title || 'Untitled brief'}"${
+              firebaseUser ? ' from your cloud workspace' : ' from this browser'
+            }? You will have a moment to undo after deleting.`}
             confirmLabel="Delete draft"
             destructive
             onConfirm={handleConfirmDeleteDraft}

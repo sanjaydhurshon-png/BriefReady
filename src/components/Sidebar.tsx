@@ -279,7 +279,11 @@ export function Sidebar({
 
         <div className="flex items-start gap-2 px-1 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
           <Lock className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
-          <p>Drafts stay on this device and can be deleted anytime.</p>
+          <p>
+            {session
+              ? 'Drafts sync privately to your Google account in Firestore.'
+              : 'Guest drafts stay on this device and can be deleted anytime.'}
+          </p>
         </div>
       </div>
     </div>

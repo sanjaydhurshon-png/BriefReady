@@ -1,0 +1,230 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---- Global Hardened Primitives ----
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isBoundedList(val, maxLen) {
+      return val is list && val.size() <= maxLen && (val.size() == 0 || val[0] is map);
+    }
+
+    // ---- Entity Validation Blueprints ----
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'photoURL', 'createdAt', 'updatedAt'])
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && isValidId(data.uid)
+        && isBoundedString(data.displayName, 1, 120)
+        && isBoundedString(data.email, 3, 254)
+        && (!('photoURL' in data) || isBoundedString(data.photoURL, 0, 500))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidExportSections(sec) {
+      return sec is map
+        && sec.keys().hasOnly(['originalRequest', 'confirmed', 'unclear', 'missing', 'deliverables', 'questions'])
+        && sec.originalRequest is bool
+        && sec.confirmed is bool
+        && sec.unclear is bool
+        && sec.missing is bool
+        && sec.deliverables is bool
+        && sec.questions is bool;
+    }
+
+    function isValidBrief(data, userId, briefId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'title', 'originalRequest', 'analyzedRequest',
+          'hasAnalyzed', 'hasUserEdits', 'activeStep',
+          'confirmed', 'unclear', 'missing', 'needsReview', 'deliverables', 'questions',
+          'exportSections', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'title', 'originalRequest', 'analyzedRequest',
+          'hasAnalyzed', 'hasUserEdits', 'activeStep',
+          'confirmed', 'unclear', 'missing', 'needsReview', 'deliverables', 'questions',
+          'exportSections', 'createdAt', 'updatedAt'
+        ])
+        && data.id == briefId
+        && isValidId(data.id)
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && isBoundedString(data.title, 1, 160)
+        && isBoundedString(data.originalRequest, 0, 50000)
+        && isBoundedString(data.analyzedRequest, 0, 50000)
+        && data.hasAnalyzed is bool
+        && data.hasUserEdits is bool
+        && (data.activeStep == 1 || data.activeStep == 2 || data.activeStep == 3)
+        && isBoundedList(data.confirmed, 150)
+        && isBoundedList(data.unclear, 150)
+        && isBoundedList(data.missing, 150)
+        && isBoundedList(data.needsReview, 150)
+        && isBoundedList(data.deliverables, 150)
+        && isBoundedList(data.questions, 150)
+        && isValidExportSections(data.exportSections)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSnapshotData(d) {
+      return d is map
+        && d.keys().hasOnly([
+          'title', 'originalRequest', 'analyzedRequest',
+          'confirmed', 'unclear', 'missing', 'needsReview', 'deliverables', 'questions'
+        ])
+        && isBoundedString(d.title, 1, 160)
+        && isBoundedString(d.originalRequest, 0, 50000)
+        && isBoundedString(d.analyzedRequest, 0, 50000)
+        && isBoundedList(d.confirmed, 150)
+        && isBoundedList(d.unclear, 150)
+        && isBoundedList(d.missing, 150)
+        && isBoundedList(d.needsReview, 150)
+        && isBoundedList(d.deliverables, 150)
+        && isBoundedList(d.questions, 150);
+    }
+
+    function isValidSnapshot(data, userId, briefId, snapshotId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'briefId', 'label',
+          'readinessScore', 'confirmedCount', 'unclearCount',
+          'openDecisionsCount', 'conflictCount', 'data', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'briefId', 'label',
+          'readinessScore', 'confirmedCount', 'unclearCount',
+          'openDecisionsCount', 'conflictCount', 'data', 'createdAt'
+        ])
+        && data.id == snapshotId
+        && isValidId(data.id)
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.briefId == briefId
+        && isBoundedString(data.label, 1, 120)
+        && data.readinessScore is number && data.readinessScore >= 0 && data.readinessScore <= 100
+        && data.confirmedCount is number && data.confirmedCount >= 0 && data.confirmedCount <= 500
+        && data.unclearCount is number && data.unclearCount >= 0 && data.unclearCount <= 500
+        && data.openDecisionsCount is number && data.openDecisionsCount >= 0 && data.openDecisionsCount <= 500
+        && data.conflictCount is number && data.conflictCount >= 0 && data.conflictCount <= 500
+        && isValidSnapshotData(data.data)
+        && data.createdAt is timestamp;
+    }
+
+    function parentBriefBelongsToOwner(userId, briefId) {
+      return exists(/databases/$(database)/documents/users/$(userId)/briefs/$(briefId))
+        && get(/databases/$(database)/documents/users/$(userId)/briefs/$(briefId)).data.ownerId == request.auth.uid;
+    }
+
+    // ---- Private User Profiles (PII strictly owner-only) ----
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isVerifiedUser()
+        && isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'photoURL', 'updatedAt']);
+
+      allow delete: if isVerifiedUser() && isOwner(userId) && isValidId(userId);
+
+      // ---- User-Owned Project Briefs ----
+      match /briefs/{briefId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(briefId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isVerifiedUser()
+          && isOwner(userId)
+          && isValidId(userId)
+          && isValidId(briefId)
+          && isValidBrief(incoming(), userId, briefId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+
+        allow update: if isVerifiedUser()
+          && isOwner(userId)
+          && isValidId(userId)
+          && isValidId(briefId)
+          && isValidBrief(incoming(), userId, briefId)
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'originalRequest', 'analyzedRequest',
+            'hasAnalyzed', 'hasUserEdits', 'activeStep',
+            'confirmed', 'unclear', 'missing', 'needsReview', 'deliverables', 'questions',
+            'exportSections', 'updatedAt'
+          ]);
+
+        allow delete: if isVerifiedUser() && isOwner(userId) && isValidId(userId) && isValidId(briefId);
+
+        // ---- Version Snapshots under Parent Brief (Master Gate) ----
+        match /snapshots/{snapshotId} {
+          allow get: if isOwner(userId) && isValidId(userId) && isValidId(briefId) && isValidId(snapshotId);
+          allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+
+          allow create: if isVerifiedUser()
+            && isOwner(userId)
+            && isValidId(userId)
+            && isValidId(briefId)
+            && isValidId(snapshotId)
+            && isValidSnapshot(incoming(), userId, briefId, snapshotId)
+            && incoming().createdAt == request.time
+            && parentBriefBelongsToOwner(userId, briefId);
+
+          allow update: if false; // Snapshots are immutable checkpoints
+
+          allow delete: if isVerifiedUser()
+            && isOwner(userId)
+            && isValidId(userId)
+            && isValidId(briefId)
+            && isValidId(snapshotId)
+            && parentBriefBelongsToOwner(userId, briefId);
+        }
+      }
+    }
+  }
+}
