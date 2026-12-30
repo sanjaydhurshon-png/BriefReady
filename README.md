@@ -1,136 +1,157 @@
 # BriefReady
 
-BriefReady is an evidence-backed project brief workspace that turns client requests into editable, reviewable scope documents.
+[![Live Demo](https://img.shields.io/badge/demo-briefready--htf--2026--28f9a.web.app-1E40AF?style=flat-square)](https://briefready-htf-2026-28f9a.web.app)
+[![API Status](https://img.shields.io/badge/api-render%20%2B%20gemini%202.5%20flash-166534?style=flat-square)](https://briefready-api-19co.onrender.com/api/health)
+[![React 19](https://img.shields.io/badge/React-19-0F172A?style=flat-square&logo=react)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Tests](https://img.shields.io/badge/tests-22%20passed%20(vitest)-166534?style=flat-square)](./src)
 
-## Demo
+An evidence-backed project brief workspace that converts raw client requests into structured, reviewable scope documents. Every extracted requirement, exclusion, ambiguity, and conflict stays linked to its exact verbatim source quote (`start`, `end`, `line`).
 
-live demo URL:https://briefready-htf-2026-28f9a.web.app/
+- **Live App (Firebase Hosting):** https://briefready-htf-2026-28f9a.web.app
+- **AI API (Render):** https://briefready-api-19co.onrender.com/api/health
+- **Repository:** https://github.com/sanjaydhurshon-png/BriefReady
 
-## Problem Statement
+---
 
-Client requests arrive in inconsistent formats and often contain ambiguous wording, unstated decisions, exclusions, or conflicting details. BriefReady separates those elements from explicit requirements and keeps every extracted item linked to the exact source text.
+## Why BriefReady
 
-The result is a three-step workflow that helps freelancers and small teams review scope, resolve clarification points, and prepare a brief for client sign-off.
+Client emails, chat threads, and call notes routinely mix concrete requirements with vague adjectives (`modern`, `quickly`, `simple`), unstated decisions, hidden exclusions, and contradictory deadlines. BriefReady separates explicit facts from assumptions before work begins:
 
-## Features
+- **Deterministic by default:** Instant browser-side analysis works offline with zero accounts or API keys.
+- **Evidence-strict AI assist (optional):** Opt-in Gemini review (`gemini-2.5-flash`) verifies every AI suggestion verbatim against the original request on **both** the server and client — ungrounded claims are rejected automatically.
+- **Zero-friction workflow:** Paste text, upload `.txt`/`.md` notes, compose multi-message threads, or launch a 1-click conflict example.
 
-- Paste a client request directly or enter a structured message thread.
-- Upload plain text or Markdown `.txt` and `.md` files up to 200 KB.
-- Run a deterministic, browser-side analysis that identifies:
-  - Confirmed requirements and exclusions
-  - Unclear wording
-  - Missing decisions
-  - Conflicts
-  - Needs-review lines
-  - Stated and proposed deliverables
-  - Questions for the client
-- Preserve exact source quotes, character offsets, and line numbers.
-- Edit generated items and record reviewer answers separately from client wording.
-- Calculate a transparent 0–100 scope-readiness score.
-- Save immutable snapshots of briefs.
-- Export selected sections as plain text, Markdown, or JSON.
-- Copy, download, or print a brief as PDF.
-- Use guest mode with browser `localStorage`, or sign in with Google for owner-scoped Firebase/Firestore sync.
-- Optionally enhance a brief through a Gemini-backed Express API with server-side and client-side verbatim quote verification.
-- Switch between light and dark themes and use `Ctrl+K` or `Cmd+K` to open the command palette.
+---
+
+## Key Features
+
+- **Flexible Input (`Step 1`):** Single paste, structured multi-message thread mode, `.txt`/`.md` file upload (up to 200 KB), inline empty-input validation, overwrite confirmation for examples, and built-in sample requests.
+- **Evidence-Backed Analysis (`Step 2`):**
+  - Confirmed requirements and explicit exclusions (negations never misclassified as features)
+  - Flagged unclear wording with suggested clarification questions
+  - Conflict detection for incompatible launch dates or contradictory requirements
+  - Missing decisions and **Needs review** fallback for ambiguous lines (HTML/scripts stay inert plain text)
+  - Split-screen sticky source viewer that highlights and scrolls directly to the quoted line
+  - Transparent `0–100` Scope Readiness Ledger (never hides unresolved conflicts)
+- **Editing & Collaboration:** Inline editing across every section, separate reviewer notes, immutable version snapshots, clarification email composer, presentation mode, quick actions (`Ctrl+K` / `Cmd+K`), and undo toasts.
+- **Clean Export & Sharing (`Step 3`):** Selective section export to **Plain Text (`.txt`)**, **Markdown (`.md`)**, **JSON (`.json`)**, and **Print / Save PDF** (`@media print`). Empty sections are omitted automatically, and Markdown code fences resize dynamically to prevent breakout.
+- **Local-First + Cloud Sync:** Guest mode persists to `localStorage`. Signing in with Google syncs briefs and immutable snapshots to owner-scoped Cloud Firestore, with a non-destructive prompt to import existing local guest drafts.
+
+---
 
 ## Tech Stack
 
-| Area | Technology |
+| Layer | Technologies |
 |---|---|
-| Frontend | React 19, TypeScript |
-| Build and development | Vite 8 |
-| Styling | Tailwind CSS 4, custom CSS |
-| Animation | Framer Motion |
-| Icons | Lucide React |
-| Local analysis | Pure TypeScript engine |
-| Optional AI | Express 4, `@google/genai`, Gemini |
-| Authentication and storage | Firebase Authentication, Cloud Firestore |
-| Testing | Vitest |
-| Package managers | npm and Bun lockfiles are included |
+| **Frontend** | React 19, TypeScript, Vite 8, Tailwind CSS 4, Framer Motion, Lucide React |
+| **Analysis Engine** | Pure TypeScript deterministic rule engine + shared verbatim quote verifier |
+| **Backend API** | Node.js, Express 4, `@google/genai` (Gemini 2.5 Flash) |
+| **Auth & Database** | Firebase Authentication (Google), Cloud Firestore (Standard edition) |
+| **Security** | Hardened Firestore rules, rate limiting, security headers, CORS allowlist, prompt-injection fencing, PII-redacted error logging |
+| **Testing** | Vitest (unit & security invariants) |
+| **Deployment** | Firebase Hosting (frontend) + Render Blueprint (API) |
 
-## Project Structure (Frontend vs Backend)
+---
+
+## Architecture
+
+```text
+┌─────────────────────────────────────────────────────────────────────────┐
+│                    React SPA (Firebase Hosting)                         │
+│                                                                         │
+│  [1] Input           [2] Review Brief              [3] Copy & Share     │
+│  • Single paste      • Readiness Ledger            • Text (.txt)        │
+│  • Thread mode       • Source quote highlighter    • Markdown (.md)     │
+│  • .txt / .md        • Conflict & ambiguity flags  • JSON (.json)       │
+│  • Sample loader     • Inline edits & snapshots    • Print / Save PDF   │
+│                                                                         │
+│  ┌──────────────────────┐   ┌────────────────────────────────────────┐  │
+│  │ Deterministic Engine │   │ Persistence                            │  │
+│  │ src/engine/analyzer  │   │ • Guest: browser localStorage          │  │
+│  └──────────────────────┘   │ • Signed in: Cloud Firestore (owner)   │  │
+│                             └────────────────────────────────────────┘  │
+└──────────────────────────────────┬──────────────────────────────────────┘
+                                   │ Optional opt-in POST /api/enhance
+                                   ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│                    Express API Server (Render)                          │
+│  • Rate limit (20 req/min/IP)   • Nonce prompt-injection boundary       │
+│  • Strict JSON schema output    • Server-side verbatim quote verifier   │
+└──────────────────────────────────┬──────────────────────────────────────┘
+                                   ▼
+                          Gemini 2.5 Flash API
+```
+
+---
+
+## Project Structure
 
 ```text
 BriefReady/
-├── Frontend (React + Vite + Tailwind — deployed to Firebase Hosting)
-│   ├── index.html                    # App shell, metadata, favicon
-│   ├── public/favicon.svg            # Brand icon
-│   ├── src/App.tsx                   # Main workspace & workflow shell
-│   ├── src/index.css                 # Theme tokens, scrollbars, print styles
-│   ├── src/components/               # UI screens, panels, modals
-│   ├── src/services/aiEnhance.ts     # Client helper for optional AI review
-│   ├── src/storage/                  # Browser localStorage draft persistence
-│   ├── src/data/samples.ts           # Built-in example requests
-│   └── src/firebase/                 # Google Auth & Firestore client SDK
-│
-├── Backend & Shared Logic (Node/Express — deployed to Render)
-│   ├── server.ts                     # Express API (/api/health, /api/enhance)
-│   ├── src/engine/analyzer.ts        # Deterministic rule-based analysis engine
-│   ├── src/utils/quoteVerifier.ts    # Shared verbatim quote verifier
-│   ├── src/utils/exportBrief.ts      # Text, Markdown, and JSON exporters
-│   ├── src/utils/readiness.ts        # Scope readiness calculator
-│   └── src/utils/threadFormatter.ts  # Multi-message thread formatter
-│
-├── Security & Tests
-│   ├── firestore.rules               # Owner-only Firestore security rules
-│   ├── security_spec.md              # Security invariants & test cases
-│   └── src/**/__tests__/             # Vitest unit tests (22 tests)
-│
-└── Deployment & Config
-    ├── firebase.json                 # Firebase Hosting & Firestore config
-    ├── .firebaserc                   # Target Firebase project
-    ├── render.yaml                   # Render Blueprint for Express API
-    ├── vite.config.ts                # Vite build & local /api dev proxy
-    └── .env.example                  # Required env var template (no secrets)
+├── public/
+│   └── favicon.svg                 # Brand icon
+├── src/
+│   ├── components/                 # Workflow steps, panels, modals, navigation
+│   │   ├── AuthScreen.tsx          # Minimal sign-in, example demo & guest entry
+│   │   ├── RequestInputStep.tsx    # Step 1: paste, thread mode, file upload
+│   │   ├── ReviewBriefStep.tsx     # Step 2: split-screen review & inline editing
+│   │   ├── ExportStep.tsx          # Step 3: preview, copy, download & print
+│   │   ├── ReadinessPanel.tsx      # Horizontal Scope Readiness Ledger
+│   │   ├── SourceHighlightPane.tsx # Verbatim quote viewer with line highlights
+│   │   ├── AiEnhanceBanner.tsx     # Opt-in AI review (shown when API is live)
+│   │   ├── GuestImportBanner.tsx   # Non-destructive local→cloud draft import
+│   │   └── ...                     # Modals (Email, Presentation, Snapshots, etc.)
+│   ├── data/samples.ts             # Built-in example client requests
+│   ├── engine/
+│   │   ├── analyzer.ts             # Pure TS deterministic analysis engine
+│   │   └── __tests__/              # Analyzer & quote-invariant tests
+│   ├── firebase/                   # Auth init, Firestore CRUD, PII-free errors
+│   ├── services/aiEnhance.ts       # Optional API client + client quote verifier
+│   ├── storage/                    # Guest localStorage & theme persistence
+│   ├── types/                      # Strict TypeScript domain models
+│   ├── utils/
+│   │   ├── quoteVerifier.ts        # Shared verbatim verifier (ReDoS-bounded)
+│   │   ├── exportBrief.ts          # TXT, Markdown (dynamic fence), JSON export
+│   │   ├── readiness.ts            # Transparent 0–100 readiness calculation
+│   │   ├── threadFormatter.ts      # Offset-preserving message thread formatter
+│   │   └── __tests__/              # Export, quote, readiness, security tests
+│   ├── App.tsx                     # App shell, 100dvh layout & workflow state
+│   ├── index.css                   # Theme tokens, scrollbars & print stylesheet
+│   └── main.tsx                    # React entry point
+├── server.ts                       # Express API (/api/health, /api/enhance)
+├── firestore.rules                 # Owner-isolated Firestore security rules
+├── security_spec.md                # Data invariants & adversarial test matrix
+├── firebase.json                   # Hosting headers, SPA rewrites & rules
+├── .firebaserc                     # Target Firebase project
+├── render.yaml                     # Render Blueprint for Express API
+├── firebase-applet-config.json     # Public Firebase Web SDK configuration
+├── vite.config.ts                  # Vite 8 config & local /api proxy
+├── tsconfig.json                   # TypeScript configuration
+└── .env.example                    # Environment variable template
 ```
 
-## Architecture Overview
+---
 
-BriefReady uses a React single-page application for the three-step brief workflow. The default analysis engine runs entirely in the browser and does not require an API key.
+## API Reference (Optional AI Backend)
 
-```text
-Client request
-      │
-      ├── Paste or upload text
-      │
-      ▼
-Deterministic analyzer
-      │
-      ├── Source spans and exact quotes
-      ├── Ambiguity and conflict detection
-      └── Scope-readiness calculation
-      │
-      ▼
-Editable brief review
-      │
-      ├── Guest mode: browser localStorage
-      └── Signed-in mode: Firebase Firestore
-      │
-      ▼
-TXT, Markdown, JSON, or print/PDF export
-```
+| Endpoint | Method | Description |
+|---|---|---|
+| `/api/health` | `GET` | Returns `{ ok, aiAvailable, model }` to signal whether Gemini review is enabled. |
+| `/api/enhance` | `POST` | Accepts `{ originalRequest: string }` (`application/json`, max 50,000 chars). Returns schema-validated suggestions whose quotes pass strict server-side verbatim matching. Rate-limited to `20 req/min/IP` with a `25s` upstream timeout. |
 
-Optional AI enhancement sends the original request to `POST /api/enhance`. The Express server validates Gemini output and both the server and browser reject AI items that cannot be verified as exact source quotes.
-
-The analysis and export entry points are:
-
-- `src/engine/analyzer.ts`
-- `src/utils/quoteVerifier.ts`
-- `src/utils/readiness.ts`
-- `src/utils/exportBrief.ts`
-- `server.ts`
+---
 
 ## Getting Started
 
 ### Prerequisites
 
-- Node.js 20.19 or newer, or Node.js 22.12 or newer
-- npm
-- A Firebase project for optional Google sign-in and cloud sync
-- A Gemini API key for optional AI enhancement
+- **Node.js** 20.19+ or 22.12+
+- **npm**
+- *(Optional)* A **Gemini API key** for `server.ts`
+- *(Optional)* A **Firebase project** with Google Auth and Firestore enabled
 
-### Installation
+### 1. Install
 
 ```bash
 git clone https://github.com/sanjaydhurshon-png/BriefReady.git
@@ -138,114 +159,96 @@ cd BriefReady
 npm install
 ```
 
-### Environment Variables
-
-Copy the example file when configuring the optional API server:
+### 2. Configure Environment (Optional)
 
 ```bash
 cp .env.example .env
 ```
 
-| Variable | Required | Default | Purpose |
-|---|---:|---|---|
-| `GEMINI_API_KEY` | No | Empty | Enables the Gemini AI enhancement endpoint. |
-| `GOOGLE_API_KEY` | No | Empty | Fallback API key when `GEMINI_API_KEY` is not set. |
-| `GEMINI_MODEL` | No | `gemini-2.5-flash` | Gemini model used by the API server. |
-| `API_HOST` | No | `127.0.0.1` | Host on which the Express API server listens. |
-| `API_PORT` | No | `3001` | Port for the Express API server. |
-| `PORT` | No | `3001` | Fallback port used when `API_PORT` is unset. |
-| `VITE_API_TARGET` | No | `http://localhost:3001` | Vite development-server proxy target for `/api/*`. |
-| `DISABLE_HMR` | No | `false` | Disables Vite HMR and file watching when set to `true`. |
-| `APP_URL` | No | Not used by application code | AI Studio and hosted-environment metadata declared in `.env.example`; it is not currently read by the codebase. |
+| Variable | Scope | Default | Purpose |
+|---|---|---|---|
+| `GEMINI_API_KEY` | Server | *(empty)* | Enables `POST /api/enhance` with Gemini. Never expose in frontend code. |
+| `GOOGLE_API_KEY` | Server | *(empty)* | Fallback if `GEMINI_API_KEY` is unset. |
+| `GEMINI_MODEL` | Server | `gemini-2.5-flash` | Gemini model used for enhancement. |
+| `ALLOWED_ORIGIN` | Server | `https://briefready-htf-2026-28f9a.web.app,http://localhost:3000` | Comma-separated CORS origin allowlist. |
+| `API_HOST` | Server | `127.0.0.1` (`0.0.0.0` on Render/prod) | Bind address for Express server. |
+| `API_PORT` / `PORT` | Server | `3001` | Listen port for Express server. |
+| `VITE_API_BASE_URL` | Frontend build | *(empty — uses Vite proxy)* | Deployed backend URL (e.g. `https://briefready-api-19co.onrender.com`). |
+| `VITE_API_TARGET` | Dev server | `http://localhost:3001` | Proxy target for `/api/*` during `npm run dev`. |
 
-Firebase configuration is currently stored in `firebase-applet-config.json`. The application initializes Authentication and Firestore directly from that file.
-
-### Running the Project
-
-Start the frontend:
+### 3. Run Locally
 
 ```bash
+# Terminal 1 — Frontend (http://localhost:3000)
 npm run dev
-```
 
-Open `http://localhost:3000`.
-
-To enable optional AI enhancement, start the API server in a second terminal:
-
-```bash
+# Terminal 2 — Optional Gemini API server (http://127.0.0.1:3001)
 npm run server
 ```
 
-The API listens on `http://127.0.0.1:3001` by default. The Vite server proxies `/api/*` requests to that address.
+---
 
-Useful scripts:
+## Scripts & Verification
 
 ```bash
-npm test
-npm run lint
+npm test          # Run Vitest unit & security invariant tests (6 files, 22 tests)
+npm run lint      # Type-check with tsc --noEmit
+npm run build     # Build production bundle into dist/
+npm run preview   # Preview dist/ locally
+npm run server    # Start optional Express + Gemini API server
+```
+
+---
+
+## Deployment
+
+### Frontend → Firebase Hosting
+
+```bash
+# Set the live backend API URL at build time
+$env:VITE_API_BASE_URL="https://briefready-api-19co.onrender.com"  # PowerShell
+# export VITE_API_BASE_URL="https://briefready-api-19co.onrender.com"  # bash/zsh
+
 npm run build
-npm run preview
+npx firebase-tools deploy --only hosting,firestore:rules --project briefready-htf-2026-28f9a
 ```
 
-## Usage
+### Backend → Render (Blueprint)
 
-1. Start in guest mode or sign in with Google.
-2. Paste or upload the original client request, or build a message thread.
-3. Select **Generate brief** to run the local analyzer.
-4. Review confirmed requirements, exclusions, unclear wording, conflicts, open decisions, deliverables, and questions.
-5. Edit items, resolve decisions, and record reviewer answers.
-6. Open **Export** to select sections and copy or download the brief as text, Markdown, or JSON.
+1. In Render, choose **New + → Blueprint** and connect this repository.
+2. Render automatically reads [render.yaml](./render.yaml) (`briefready-api`, health check `/api/health`).
+3. Set `GEMINI_API_KEY` in the Render environment prompt and deploy.
+4. Pushes to `main` automatically redeploy the backend.
 
-Example workflow:
+> **Note:** Render's free tier spins down after ~15 minutes of inactivity. Call `GET /api/health` once before a live demo to warm it up.
 
-```text
-1. Paste: "Build a 5-page React website. No admin login. Launch in March."
-2. Generate the draft.
-3. Review "No admin login" as an explicit exclusion.
-4. Resolve or clarify the March launch date if it is ambiguous.
-5. Add proposed deliverables and mark them only after client approval.
-6. Export the brief as Markdown for the client.
-```
+---
 
-For a locally generated brief, no account or API key is required. Firebase sign-in and Gemini enhancement are independent optional integrations.
+## Security
 
-## Project Structure
+- **Database isolation:** [firestore.rules](./firestore.rules) enforces default-deny, strict `ownerId == request.auth.uid` scoping, `email_verified == true` on writes, immutable snapshots, bounded strings/lists, and `https://`-only `photoURL` values. See [security_spec.md](./security_spec.md) for invariants and adversarial cases.
+- **API hardening:** Disabled `X-Powered-By`, security response headers (`nosniff`, `DENY`, `no-referrer`, `no-store`), strict `100kb` JSON body limit, allowlisted CORS, IP sliding-window rate limiter, nonce-delimited prompt-injection fencing, and generic upstream error messages.
+- **Frontend safety:** Zero `dangerouslySetInnerHTML`/`innerHTML`/`eval` sinks, ReDoS-bounded quote regex matching, dynamic Markdown code-fence sizing, and PII-redacted Firestore error logging.
+- **Dependency audit:** `npm audit --omit=dev` reports **0 vulnerabilities**.
 
-```text
-BriefReady/
-├── public/
-│   └── favicon.svg
-├── src/
-│   ├── components/       # Workflow screens, panels, dialogs, and navigation
-│   ├── data/             # Built-in sample requests
-│   ├── engine/           # Browser-side deterministic analysis
-│   ├── firebase/         # Firebase initialization, auth, and Firestore services
-│   ├── services/         # Gemini API client
-│   ├── storage/          # Guest-mode localStorage persistence
-│   ├── types/            # Brief and workspace data models
-│   ├── utils/            # Verification, readiness, formatting, and export helpers
-│   ├── App.tsx           # Application state and workflow coordination
-│   ├── main.tsx          # React entry point
-│   └── index.css         # Global styles
-├── server.ts             # Express API and Gemini enhancement endpoint
-├── firestore.rules       # Firestore security and data validation rules
-├── security_spec.md      # Security invariants and adversarial cases
-├── firebase-applet-config.json
-├── vite.config.ts
-└── package.json
-```
+---
 
-## Roadmap
+## Team
 
-No roadmap is currently documented in the repository. Planned work should be added here after it is agreed and tracked as issues or milestones.
+| Contributor | Role |
+|---|---|
+| **Sasitharan K** (`ksasitharan69-a11y`) | Architecture, planning, and integration |
+| **Rahul A** (`x-rag-x`) | Backend development and API |
+| **Sampreeth G** (`sampreeth032`) | Frontend development, UI/UX, security hardening, and deployment |
+| **Sanjay Dhurshon** (`sanjaydhurshon-png`) | Requirement analysis, question generation, and documentation |
 
-## Contributors
+---
 
-- sanjaydhurshon 
-- Sasitharan K
-- Rahul A
-- Sampreeth G
+## Limitations
+
+- Automated analysis (both rule-based and AI-assisted) produces a **draft** — always review before sending to a client.
+- Unusual domain phrasing or informal relative timelines may land under **Needs review** for manual triage.
 
 ## License
 
-No license file or license declaration is currently present in the repository. Add an SPDX license and license file before distributing or accepting contributions under defined terms.
+No license file is currently present in this repository. Add an SPDX license file before distributing or accepting external contributions under defined terms.
