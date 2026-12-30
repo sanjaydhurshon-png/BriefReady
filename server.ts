@@ -4,10 +4,17 @@ import express, { NextFunction, Request, Response } from 'express';
 import { GoogleGenAI } from '@google/genai';
 import { verifyQuoteAgainstSource } from './src/utils/quoteVerifier';
 
-const HOST = process.env.API_HOST || '127.0.0.1';
+const HOST =
+  process.env.API_HOST || (process.env.RENDER || process.env.NODE_ENV === 'production' ? '0.0.0.0' : '127.0.0.1');
 const PORT = Number(process.env.API_PORT || process.env.PORT || 3001);
 const MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
 const API_KEY = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || '';
+const ALLOWED_ORIGINS = new Set(
+  (process.env.ALLOWED_ORIGIN || 'https://briefready-htf-2026-28f9a.web.app,http://localhost:3000')
+    .split(',')
+    .map((o) => o.trim())
+    .filter(Boolean)
+);
 
 const MAX_REQUEST_CHARS = 50_000;
 const MAX_RETURNED_ITEMS = 100;
@@ -52,14 +59,26 @@ function checkRateLimit(ip: string): { allowed: boolean; retryAfterSec: number }
 const app = express();
 app.disable('x-powered-by');
 
-// Security headers for all API responses
-app.use((_req: Request, res: Response, next: NextFunction) => {
+// Security headers & allowlisted CORS for all API responses
+app.use((req: Request, res: Response, next: NextFunction) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('Referrer-Policy', 'no-referrer');
-  res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
+  res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   res.setHeader('Cache-Control', 'no-store');
+
+  const origin = req.headers.origin;
+  if (typeof origin === 'string' && ALLOWED_ORIGINS.has(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  }
+  if (req.method === 'OPTIONS') {
+    res.status(204).end();
+    return;
+  }
   next();
 });
 

@@ -43,9 +43,11 @@ function makeAiId(prefix: string, idx: number): string {
   return `${prefix}_ai_${Date.now().toString(36)}_${idx}`;
 }
 
+const API_BASE = ((import.meta.env?.VITE_API_BASE_URL as string | undefined) || '').replace(/\/+$/, '');
+
 export async function checkAiHealth(): Promise<AiHealthStatus> {
   try {
-    const res = await fetch('/api/health', { method: 'GET' });
+    const res = await fetch(`${API_BASE}/api/health`, { method: 'GET' });
     if (!res.ok) return { available: false, model: null };
     const data = (await res.json()) as { aiAvailable?: boolean; model?: string | null };
     return {
@@ -63,7 +65,7 @@ export async function checkAiHealth(): Promise<AiHealthStatus> {
  * Any AI item whose quote cannot be grounded verbatim is rejected.
  */
 export async function requestAiEnhancement(originalRequest: string): Promise<AiEnhanceSuggestions> {
-  const res = await fetch('/api/enhance', {
+  const res = await fetch(`${API_BASE}/api/enhance`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ originalRequest }),
