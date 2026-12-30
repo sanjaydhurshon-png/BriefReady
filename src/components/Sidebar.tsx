@@ -74,14 +74,14 @@ export function Sidebar({
   const activeDraft = drafts.find((d) => d.id === activeDraftId) ?? null;
 
   const content = (
-    <div className="flex h-full flex-col bg-[#F5F3EE] text-slate-800 dark:bg-[#0D1526] dark:text-slate-200">
-      <div className="flex h-14 items-center justify-between border-b border-slate-200/90 px-4 dark:border-slate-800">
+    <div className="flex h-full flex-col bg-[#F7F6F2] text-[#14181F] dark:bg-[#0E1116] dark:text-[#F1F3F5]">
+      <div className="flex h-14 items-center justify-between border-b border-[#E2E0D8] px-4 dark:border-[#262C38]">
         <BrandMark />
         <button
           type="button"
           onClick={onCloseMobile}
           aria-label="Close sidebar"
-          className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-200/70 lg:hidden dark:text-slate-400 dark:hover:bg-slate-800"
+          className="rounded-md p-1.5 text-slate-500 hover:bg-[#EFEDE6] lg:hidden dark:text-slate-400 dark:hover:bg-[#1C2230]"
         >
           <X className="h-4 w-4" />
         </button>
@@ -94,7 +94,7 @@ export function Sidebar({
             onNewBrief();
             onCloseMobile();
           }}
-          className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#0F172A] px-3.5 py-2 text-sm font-medium text-white transition-colors hover:bg-[#1E293B] dark:bg-indigo-500 dark:hover:bg-indigo-400"
+          className="flex w-full items-center justify-center gap-2 rounded-md bg-[#1E40AF] px-3.5 py-2 text-sm font-medium text-white transition-colors hover:bg-[#1E3A8A] dark:bg-[#3B82F6] dark:text-[#0E1116] dark:hover:bg-[#60A5FA]"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
           New brief
@@ -102,24 +102,6 @@ export function Sidebar({
       </div>
 
       <nav className="flex-1 overflow-y-auto px-3 pb-4" aria-label="Workspace drafts">
-        {activeDraft && (
-          <div className="mb-5">
-            <p className="px-2 pb-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
-              Current brief
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                onGoToCurrentBrief();
-                onCloseMobile();
-              }}
-              className="flex w-full items-center gap-2.5 rounded-lg bg-white px-2.5 py-2 text-left text-sm font-medium text-slate-900 shadow-xs ring-1 ring-slate-200/90 transition-colors dark:bg-[#162036] dark:text-slate-50 dark:ring-slate-700/80"
-            >
-              <FileText className="h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
-              <span className="truncate">{activeDraft.title || 'Untitled brief'}</span>
-            </button>
-          </div>
-        )}
 
         <div>
           <div className="flex items-center justify-between px-2 pb-1.5">
@@ -292,12 +274,12 @@ export function Sidebar({
   return (
     <>
       <aside
-        className={`hidden shrink-0 border-r border-slate-200/90 transition-[width] duration-200 lg:block dark:border-slate-800 ${
+        className={`hidden h-full shrink-0 border-r border-[#E2E0D8] transition-[width] duration-200 lg:block dark:border-[#262C38] ${
           collapsed ? 'w-0 overflow-hidden border-r-0' : 'w-64'
         }`}
         aria-hidden={collapsed}
       >
-        <div className="sticky top-0 h-screen w-64">{content}</div>
+        <div className="h-full w-64">{content}</div>
       </aside>
 
       {mobileOpen && (

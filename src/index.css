@@ -36,11 +36,58 @@
     font-family: var(--font-sans);
     color-scheme: light;
     background-color: #F7F6F2;
+    overflow-x: hidden;
   }
 
   html.dark {
     color-scheme: dark;
     background-color: #0E1116;
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+
+  /* Subtle, theme-matched scrollbars — never bright white strips */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #C8C5BA #F7F6F2;
+  }
+
+  .dark * {
+    scrollbar-color: #2E3646 #0E1116;
+  }
+
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: #F7F6F2;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background-color: #C8C5BA;
+    border-radius: 9999px;
+    border: 2px solid #F7F6F2;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: #AAA69A;
+  }
+
+  .dark *::-webkit-scrollbar-track {
+    background: #0E1116;
+  }
+
+  .dark *::-webkit-scrollbar-thumb {
+    background-color: #2E3646;
+    border: 2px solid #0E1116;
+  }
+
+  .dark *::-webkit-scrollbar-thumb:hover {
+    background-color: #424D63;
   }
 
   h1, h2, h3, h4 {

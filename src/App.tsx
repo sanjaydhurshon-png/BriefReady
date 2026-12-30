@@ -787,7 +787,7 @@ export default function App() {
           />
         </div>
       ) : (
-        <div className="flex min-h-screen bg-[#F7F6F2] text-[#14181F] dark:bg-[#0E1116] dark:text-[#F1F3F5]">
+        <div className="flex h-[100dvh] overflow-hidden bg-[#F7F6F2] text-[#14181F] dark:bg-[#0E1116] dark:text-[#F1F3F5]">
           <Sidebar
             drafts={drafts}
             activeDraftId={activeDraftId}
@@ -807,7 +807,7 @@ export default function App() {
             onOpenLoginNotice={() => setEmailModal({ open: true, tab: 'login' })}
           />
 
-          <div className="flex min-w-0 flex-1 flex-col">
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col">
             <TopBar
               title={activeDraft?.title ?? 'BriefReady'}
               saveState={saveState}
@@ -871,7 +871,7 @@ export default function App() {
               </div>
             )}
 
-            <main className="flex-1">
+            <main className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
               <AnimatePresence mode="wait">
                 {!activeDraft ? (
                   <motion.div

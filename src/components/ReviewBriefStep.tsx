@@ -214,51 +214,31 @@ export function ReviewBriefStep({
         onOpenPresentation={onOpenPresentation}
       />
 
-      {onApplyAiSuggestions && (
-        <div className="mb-5">
+      {onApplyAiSuggestions && aiHealth?.available && (
+        <div className="mb-4">
           <AiEnhanceBanner
             originalRequest={draft.originalRequest}
-            aiHealth={aiHealth ?? null}
+            aiHealth={aiHealth}
             onApplySuggestions={onApplyAiSuggestions}
           />
         </div>
       )}
 
-      {/* Review summary strip — derived directly from actual brief items, zero pills */}
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-4 border-b border-slate-200/90 pb-4 dark:border-slate-800">
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
-          <span className="inline-flex items-center gap-1.5 text-slate-800 dark:text-slate-200">
-            <CheckCircle2 className="h-4 w-4 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
-            <span className="font-semibold tabular-nums">{confirmedCount}</span>
-            <span className="text-slate-600 dark:text-slate-400">
-              confirmed {confirmedCount === 1 ? 'requirement' : 'requirements'}
-            </span>
-          </span>
-          <span className="inline-flex items-center gap-1.5 text-slate-800 dark:text-slate-200">
-            <AlertTriangle className="h-4 w-4 text-amber-700 dark:text-amber-400" aria-hidden="true" />
-            <span className="font-semibold tabular-nums">{unclearCount}</span>
-            <span className="text-slate-600 dark:text-slate-400">
-              unclear {unclearCount === 1 ? 'phrase' : 'phrases'}
-            </span>
-          </span>
-          <span className="inline-flex items-center gap-1.5 text-slate-800 dark:text-slate-200">
-            <AlertCircle className="h-4 w-4 text-[#C94A38] dark:text-[#F48371]" aria-hidden="true" />
-            <span className="font-semibold tabular-nums">{openDecisionsCount}</span>
-            <span className="text-slate-600 dark:text-slate-400">
-              open {openDecisionsCount === 1 ? 'decision' : 'decisions'}
-              {conflictCount > 0 ? ` (${conflictCount} conflict)` : ''}
-            </span>
+      {/* Surface conflicts immediately when present */}
+      {conflictCount > 0 && (
+        <div
+          role="alert"
+          className="mb-4 flex items-center gap-2.5 rounded-md border border-[#B83B28]/30 bg-[#FDF3F1] px-4 py-2.5 text-sm text-[#7F2418] dark:border-[#F28473]/30 dark:bg-[#2A1715] dark:text-[#F8C4BC]"
+        >
+          <GitCompareArrows className="h-4 w-4 shrink-0 text-[#B83B28] dark:text-[#F28473]" aria-hidden="true" />
+          <span>
+            <strong>
+              {conflictCount} conflicting {conflictCount === 1 ? 'detail' : 'details'} found.
+            </strong>{' '}
+            Ask the client which applies before confirming dates or scope.
           </span>
         </div>
-
-        <button
-          type="button"
-          onClick={onGoToExport}
-          className="text-xs font-medium text-[#1E40AF] underline-offset-4 hover:underline dark:text-[#60A5FA]"
-        >
-          Preview and copy brief
-        </button>
-      </div>
+      )}
 
       {/* Out-of-date warning when original text changed */}
       {isOutOfDate && (
@@ -319,7 +299,7 @@ export function ReviewBriefStep({
         <div
           className={`${
             mobilePane === 'source' ? 'block' : 'hidden'
-          } lg:sticky lg:top-20 lg:col-span-5 lg:block lg:max-h-[calc(100vh-6.5rem)] lg:overflow-hidden`}
+          } lg:sticky lg:top-6 lg:col-span-5 lg:block lg:max-h-[calc(100dvh-10rem)] lg:overflow-hidden`}
         >
           <SourceHighlightPane
             originalRequest={draft.originalRequest}
