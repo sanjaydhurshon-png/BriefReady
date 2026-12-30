@@ -1,56 +1,215 @@
 # BriefReady
 
-BriefReady is an evidence-backed project brief workspace for freelancers and small teams. It turns pasted client requests, email threads, or uploaded `.txt`/`.md` notes into an editable brief — separating explicit statements from vague wording, exclusions, conflicts, and open decisions.
+BriefReady is an evidence-backed project brief workspace that turns client requests into editable, reviewable scope documents.
 
-Core analysis works 100% locally in your browser with zero API keys or accounts required. Optional **Firebase Google sign-in / Firestore cloud sync** and optional **server-side Gemini AI enhancement** are built in when you want them.
+## Demo
 
-## Running locally
+No live demo URL or screenshot is currently included in the repository. Add a deployed application URL and representative interface images here after publication.
+
+## Problem Statement
+
+Client requests arrive in inconsistent formats and often contain ambiguous wording, unstated decisions, exclusions, or conflicting details. BriefReady separates those elements from explicit requirements and keeps every extracted item linked to the exact source text.
+
+The result is a three-step workflow that helps freelancers and small teams review scope, resolve clarification points, and prepare a brief for client sign-off.
+
+## Features
+
+- Paste a client request directly or enter a structured message thread.
+- Upload plain text or Markdown `.txt` and `.md` files up to 200 KB.
+- Run a deterministic, browser-side analysis that identifies:
+  - Confirmed requirements and exclusions
+  - Unclear wording
+  - Missing decisions
+  - Conflicts
+  - Needs-review lines
+  - Stated and proposed deliverables
+  - Questions for the client
+- Preserve exact source quotes, character offsets, and line numbers.
+- Edit generated items and record reviewer answers separately from client wording.
+- Calculate a transparent 0–100 scope-readiness score.
+- Save immutable snapshots of briefs.
+- Export selected sections as plain text, Markdown, or JSON.
+- Copy, download, or print a brief as PDF.
+- Use guest mode with browser `localStorage`, or sign in with Google for owner-scoped Firebase/Firestore sync.
+- Optionally enhance a brief through a Gemini-backed Express API with server-side and client-side verbatim quote verification.
+- Switch between light and dark themes and use `Ctrl+K` or `Cmd+K` to open the command palette.
+
+## Tech Stack
+
+| Area | Technology |
+|---|---|
+| Frontend | React 19, TypeScript |
+| Build and development | Vite 8 |
+| Styling | Tailwind CSS 4, custom CSS |
+| Animation | Framer Motion |
+| Icons | Lucide React |
+| Local analysis | Pure TypeScript engine |
+| Optional AI | Express 4, `@google/genai`, Gemini |
+| Authentication and storage | Firebase Authentication, Cloud Firestore |
+| Testing | Vitest |
+| Package managers | npm and Bun lockfiles are included |
+
+## Architecture Overview
+
+BriefReady uses a React single-page application for the three-step brief workflow. The default analysis engine runs entirely in the browser and does not require an API key.
+
+```text
+Client request
+      │
+      ├── Paste or upload text
+      │
+      ▼
+Deterministic analyzer
+      │
+      ├── Source spans and exact quotes
+      ├── Ambiguity and conflict detection
+      └── Scope-readiness calculation
+      │
+      ▼
+Editable brief review
+      │
+      ├── Guest mode: browser localStorage
+      └── Signed-in mode: Firebase Firestore
+      │
+      ▼
+TXT, Markdown, JSON, or print/PDF export
+```
+
+Optional AI enhancement sends the original request to `POST /api/enhance`. The Express server validates Gemini output and both the server and browser reject AI items that cannot be verified as exact source quotes.
+
+The analysis and export entry points are:
+
+- `src/engine/analyzer.ts`
+- `src/utils/quoteVerifier.ts`
+- `src/utils/readiness.ts`
+- `src/utils/exportBrief.ts`
+- `server.ts`
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js 20.19 or newer, or Node.js 22.12 or newer
+- npm
+- A Firebase project for optional Google sign-in and cloud sync
+- A Gemini API key for optional AI enhancement
+
+### Installation
 
 ```bash
+git clone https://github.com/sanjaydhurshon-png/BriefReady.git
+cd BriefReady
 npm install
+```
+
+### Environment Variables
+
+Copy the example file when configuring the optional API server:
+
+```bash
+cp .env.example .env
+```
+
+| Variable | Required | Default | Purpose |
+|---|---:|---|---|
+| `GEMINI_API_KEY` | No | Empty | Enables the Gemini AI enhancement endpoint. |
+| `GOOGLE_API_KEY` | No | Empty | Fallback API key when `GEMINI_API_KEY` is not set. |
+| `GEMINI_MODEL` | No | `gemini-2.5-flash` | Gemini model used by the API server. |
+| `API_HOST` | No | `127.0.0.1` | Host on which the Express API server listens. |
+| `API_PORT` | No | `3001` | Port for the Express API server. |
+| `PORT` | No | `3001` | Fallback port used when `API_PORT` is unset. |
+| `VITE_API_TARGET` | No | `http://localhost:3001` | Vite development-server proxy target for `/api/*`. |
+| `DISABLE_HMR` | No | `false` | Disables Vite HMR and file watching when set to `true`. |
+| `APP_URL` | No | Not used by application code | AI Studio and hosted-environment metadata declared in `.env.example`; it is not currently read by the codebase. |
+
+Firebase configuration is currently stored in `firebase-applet-config.json`. The application initializes Authentication and Firestore directly from that file.
+
+### Running the Project
+
+Start the frontend:
+
+```bash
 npm run dev
 ```
 
-Open `http://localhost:3000` in your browser.
+Open `http://localhost:3000`.
 
-### Scripts
+To enable optional AI enhancement, start the API server in a second terminal:
 
-- `npm run dev` — Start the Vite frontend dev server on port 3000 (proxies `/api/*` to `http://localhost:3001`)
-- `npm run server` — Start the optional Express + Gemini API server on port 3001
-- `npm test` — Run the Vitest unit test suite (analyzer, quote verifier, readiness, exports, thread formatter)
-- `npm run lint` — Type-check with `tsc --noEmit`
-- `npm run build` — Build for production
+```bash
+npm run server
+```
 
-## Optional AI Enhancement (Hybrid Mode)
+The API listens on `http://127.0.0.1:3001` by default. The Vite server proxies `/api/*` requests to that address.
 
-By default, BriefReady runs its fast, deterministic rule-based engine in the browser. To enable the opt-in **Enhance with AI** button in Step 02:
+Useful scripts:
 
-1. Copy `.env.example` to `.env` and set `GEMINI_API_KEY`.
-2. Start the API server in a second terminal with `npm run server`.
-3. Every AI-returned requirement, unclear phrase, and conflict is **strictly verified verbatim** against your original request (`originalRequest.slice(start, end) === quote`) on both the server and client. Ungrounded items are automatically rejected.
+```bash
+npm test
+npm run lint
+npm run build
+npm run preview
+```
 
-## Architecture
+## Usage
 
-- `src/engine/analyzer.ts` — Pure TypeScript, deterministic rule-based analysis engine.
-- `src/utils/quoteVerifier.ts` — Shared verbatim quote verification utility used by client and server.
-- `src/utils/threadFormatter.ts` — Multi-message client thread formatter preserving exact offsets.
-- `src/utils/exportBrief.ts` — Plain-text (`.txt`), Markdown (`.md`), and structured JSON (`.json`) formatters plus clipboard/download helpers.
-- `src/utils/readiness.ts` — Transparent scope readiness calculator.
-- `src/services/aiEnhance.ts` — Optional Gemini API client with strict client-side quote verification.
-- `server.ts` — Lightweight Express backend (`/api/health`, `/api/enhance`) using `@google/genai`.
-- `src/components/RequestInputStep.tsx` — Step 01: Single paste, `.txt`/`.md` upload, multi-message thread mode, and samples.
-- `src/components/ReviewBriefStep.tsx` — Step 02: Split-screen evidence viewer, optional AI assist banner, and editable brief sections.
-- `src/components/ExportStep.tsx` — Step 03: Live preview with `.txt`, `.md`, `.json`, and Print/PDF export.
-- `src/components/GuestImportBanner.tsx` — Non-destructive prompt to import local guest drafts on Google sign-in.
-- `src/firebase/` — Optional Firebase Auth & Firestore cloud sync (guest mode uses `localStorage`).
+1. Start in guest mode or sign in with Google.
+2. Paste or upload the original client request, or build a message thread.
+3. Select **Generate brief** to run the local analyzer.
+4. Review confirmed requirements, exclusions, unclear wording, conflicts, open decisions, deliverables, and questions.
+5. Edit items, resolve decisions, and record reviewer answers.
+6. Open **Export** to select sections and copy or download the brief as text, Markdown, or JSON.
 
-## Persistence & Privacy
+Example workflow:
 
-- **Guest mode (local-first)**: Drafts stay in your browser's `localStorage` on this device and are never sent to external servers.
-- **Cloud sync (optional)**: Signing in with Google syncs briefs and immutable snapshots to your owner-scoped Firestore workspace. If local guest drafts exist when you sign in, BriefReady prompts you before importing them. Note that `firestore.rules` enforces `email_verified == true` for writes (automatically satisfied by Google Sign-In).
-- **Safe plain-text rendering**: Pasted text (including HTML or `<script>` snippets) is rendered strictly as plain text, never executable markup.
+```text
+1. Paste: "Build a 5-page React website. No admin login. Launch in March."
+2. Generate the draft.
+3. Review "No admin login" as an explicit exclusion.
+4. Resolve or clarify the March launch date if it is ambiguous.
+5. Add proposed deliverables and mark them only after client approval.
+6. Export the brief as Markdown for the client.
+```
 
-## Limitations
+For a locally generated brief, no account or API key is required. Firebase sign-in and Gemini enhancement are independent optional integrations.
 
-- Deterministic rules and AI suggestions are drafts, not infallible. Always review before sharing with a client.
-- Unusual phrasing or domain-specific jargon may land under **Needs review** for manual triage.
+## Project Structure
+
+```text
+BriefReady/
+├── public/
+│   └── favicon.svg
+├── src/
+│   ├── components/       # Workflow screens, panels, dialogs, and navigation
+│   ├── data/             # Built-in sample requests
+│   ├── engine/           # Browser-side deterministic analysis
+│   ├── firebase/         # Firebase initialization, auth, and Firestore services
+│   ├── services/         # Gemini API client
+│   ├── storage/          # Guest-mode localStorage persistence
+│   ├── types/            # Brief and workspace data models
+│   ├── utils/            # Verification, readiness, formatting, and export helpers
+│   ├── App.tsx           # Application state and workflow coordination
+│   ├── main.tsx          # React entry point
+│   └── index.css         # Global styles
+├── server.ts             # Express API and Gemini enhancement endpoint
+├── firestore.rules       # Firestore security and data validation rules
+├── security_spec.md      # Security invariants and adversarial cases
+├── firebase-applet-config.json
+├── vite.config.ts
+└── package.json
+```
+
+## Roadmap
+
+No roadmap is currently documented in the repository. Planned work should be added here after it is agreed and tracked as issues or milestones.
+
+## Contributors
+
+- sanjaydhurshon 
+- Sasitharan K
+- Rahul A
+- Sampreeth G
+
+## License
+
+No license file or license declaration is currently present in the repository. Add an SPDX license and license file before distributing or accepting contributions under defined terms.
