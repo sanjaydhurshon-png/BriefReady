@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Moon, PanelLeft, Sun, Check, Loader2 } from 'lucide-react';
+import { Check, Command, History, Loader2, Moon, PanelLeft, Sun } from 'lucide-react';
 import { ThemeMode } from '../storage/draftStorage';
 
 interface TopBarProps {
@@ -8,10 +8,13 @@ interface TopBarProps {
   theme: ThemeMode;
   primaryLabel: string;
   primaryDisabled?: boolean;
+  canSnapshot?: boolean;
   onPrimaryAction: () => void;
   onToggleSidebar: () => void;
   onToggleTheme: () => void;
   onRenameTitle: (nextTitle: string) => void;
+  onOpenCommandPalette: () => void;
+  onOpenSnapshots: () => void;
 }
 
 export function TopBar({
@@ -20,10 +23,13 @@ export function TopBar({
   theme,
   primaryLabel,
   primaryDisabled = false,
+  canSnapshot = false,
   onPrimaryAction,
   onToggleSidebar,
   onToggleTheme,
   onRenameTitle,
+  onOpenCommandPalette,
+  onOpenSnapshots,
 }: TopBarProps) {
   const [editing, setEditing] = useState(false);
   const [draftTitle, setDraftTitle] = useState(title);
@@ -35,7 +41,7 @@ export function TopBar({
   };
 
   return (
-    <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-4 border-b border-slate-200/90 bg-[#FAF9F6]/95 px-4 backdrop-blur-sm sm:px-6 dark:border-slate-800 dark:bg-[#0B1120]/95">
+    <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-slate-200/90 bg-[#FAF9F6]/95 px-4 backdrop-blur-sm sm:px-6 dark:border-slate-800 dark:bg-[#0B1120]/95">
       <div className="flex min-w-0 flex-1 items-center gap-3">
         <button
           type="button"
@@ -78,7 +84,7 @@ export function TopBar({
         )}
 
         <span
-          className="hidden shrink-0 items-center gap-1.5 text-xs text-slate-500 sm:inline-flex dark:text-slate-400"
+          className="hidden shrink-0 items-center gap-1.5 text-xs text-slate-500 md:inline-flex dark:text-slate-400"
           aria-live="polite"
         >
           <span aria-hidden="true">·</span>
@@ -98,7 +104,30 @@ export function TopBar({
         </span>
       </div>
 
-      <div className="flex shrink-0 items-center gap-2">
+      <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+        <button
+          type="button"
+          onClick={onOpenCommandPalette}
+          aria-label="Open command palette"
+          title="Command palette (Ctrl/Cmd + K)"
+          className="hidden items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 sm:inline-flex dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+        >
+          <Command className="h-3.5 w-3.5" aria-hidden="true" />
+          <span className="font-mono text-[11px]">K</span>
+        </button>
+
+        {canSnapshot && (
+          <button
+            type="button"
+            onClick={onOpenSnapshots}
+            aria-label="Open version snapshots"
+            title="Brief version snapshots"
+            className="rounded-lg p-2 text-slate-600 transition-colors hover:bg-slate-200/60 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-50"
+          >
+            <History className="h-4 w-4" />
+          </button>
+        )}
+
         <button
           type="button"
           onClick={onToggleTheme}

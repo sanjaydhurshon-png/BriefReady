@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import { FileText, Pencil, Plus, Trash2, Check, X, Lock } from 'lucide-react';
+import { Check, FileText, Lock, LogIn, LogOut, Mail, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { BriefDraft } from '../types/brief';
+import { LocalUserSession } from '../types/workspace';
 import { BrandMark } from './BrandMark';
 
 interface SidebarProps {
   drafts: BriefDraft[];
   activeDraftId: string | null;
+  session: LocalUserSession | null;
   mobileOpen: boolean;
   collapsed: boolean;
   onCloseMobile: () => void;
@@ -14,6 +16,9 @@ interface SidebarProps {
   onRenameDraft: (id: string, title: string) => void;
   onRequestDeleteDraft: (draft: BriefDraft) => void;
   onGoToCurrentBrief: () => void;
+  onOpenAuth: () => void;
+  onSignOut: () => void;
+  onOpenLoginNotice: () => void;
 }
 
 function formatShortDate(iso: string): string {
@@ -33,6 +38,7 @@ function formatShortDate(iso: string): string {
 export function Sidebar({
   drafts,
   activeDraftId,
+  session,
   mobileOpen,
   collapsed,
   onCloseMobile,
@@ -41,6 +47,9 @@ export function Sidebar({
   onRenameDraft,
   onRequestDeleteDraft,
   onGoToCurrentBrief,
+  onOpenAuth,
+  onSignOut,
+  onOpenLoginNotice,
 }: SidebarProps) {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editValue, setEditValue] = useState('');
@@ -190,7 +199,7 @@ export function Sidebar({
                           </div>
                         </button>
 
-                        <div className="flex shrink-0 items-center gap-0.5 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 transition-opacity">
+                        <div className="flex shrink-0 items-center gap-0.5 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
                           <button
                             type="button"
                             onClick={() => startRename(draft)}
@@ -218,12 +227,59 @@ export function Sidebar({
         </div>
       </nav>
 
-      <div className="border-t border-slate-200/90 px-4 py-3 text-xs leading-relaxed text-slate-500 dark:border-slate-800 dark:text-slate-400">
-        <div className="flex items-start gap-2">
-          <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          <p>
-            Drafts are stored only in this browser and can be deleted anytime. No pasted text leaves your device.
-          </p>
+      {/* Account & privacy footer */}
+      <div className="space-y-3 border-t border-slate-200/90 px-3 py-3 dark:border-slate-800">
+        {session ? (
+          <div className="rounded-lg bg-white/80 p-2.5 ring-1 ring-slate-200/80 dark:bg-[#131D31] dark:ring-slate-800">
+            <p className="truncate text-xs font-semibold text-slate-900 dark:text-slate-100">
+              {session.name}
+            </p>
+            <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">
+              {session.email}
+            </p>
+            <div className="mt-2 flex items-center gap-2 border-t border-slate-200/70 pt-2 text-[11px] dark:border-slate-800">
+              <button
+                type="button"
+                onClick={() => {
+                  onOpenLoginNotice();
+                  onCloseMobile();
+                }}
+                className="inline-flex items-center gap-1 font-medium text-indigo-700 hover:underline dark:text-indigo-300"
+              >
+                <Mail className="h-3 w-3" aria-hidden="true" />
+                Login notice
+              </button>
+              <span className="text-slate-300 dark:text-slate-600" aria-hidden="true">·</span>
+              <button
+                type="button"
+                onClick={() => {
+                  onSignOut();
+                  onCloseMobile();
+                }}
+                className="inline-flex items-center gap-1 font-medium text-slate-600 hover:text-[#C94A38] dark:text-slate-400 dark:hover:text-[#F48371]"
+              >
+                <LogOut className="h-3 w-3" aria-hidden="true" />
+                Sign out
+              </button>
+            </div>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => {
+              onOpenAuth();
+              onCloseMobile();
+            }}
+            className="flex w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
+          >
+            <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
+            Sign in / Google login
+          </button>
+        )}
+
+        <div className="flex items-start gap-2 px-1 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+          <Lock className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
+          <p>Drafts stay on this device and can be deleted anytime.</p>
         </div>
       </div>
     </div>
@@ -231,9 +287,8 @@ export function Sidebar({
 
   return (
     <>
-      {/* Desktop collapsible sidebar */}
       <aside
-        className={`hidden shrink-0 border-r border-slate-200/90 lg:block dark:border-slate-800 ${
+        className={`hidden shrink-0 border-r border-slate-200/90 transition-[width] duration-200 lg:block dark:border-slate-800 ${
           collapsed ? 'w-0 overflow-hidden border-r-0' : 'w-64'
         }`}
         aria-hidden={collapsed}
@@ -241,7 +296,6 @@ export function Sidebar({
         <div className="sticky top-0 h-screen w-64">{content}</div>
       </aside>
 
-      {/* Mobile drawer */}
       {mobileOpen && (
         <div
           className="fixed inset-0 z-40 flex lg:hidden"

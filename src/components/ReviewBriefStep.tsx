@@ -29,13 +29,18 @@ import {
 import { SourceHighlightPane } from './SourceHighlightPane';
 import { DeliverablesPanel } from './DeliverablesPanel';
 import { QuestionsPanel } from './QuestionsPanel';
+import { ReadinessPanel } from './ReadinessPanel';
+import { ScopeReadinessResult } from '../utils/readiness';
 
 interface ReviewBriefStepProps {
   draft: BriefDraft;
+  readiness: ScopeReadinessResult;
   isOutOfDate: boolean;
   onEditRequest: () => void;
   onRequestReanalyse: () => void;
   onGoToExport: () => void;
+  onComposeEmail: () => void;
+  onOpenPresentation: () => void;
   // Confirmed requirements
   onAddConfirmed: (text: string, polarity: 'included' | 'excluded') => void;
   onUpdateConfirmed: (id: string, text: string) => void;
@@ -69,10 +74,13 @@ type SectionKey = 'confirmed' | 'unclear' | 'missing' | 'needsReview' | 'deliver
 
 export function ReviewBriefStep({
   draft,
+  readiness,
   isOutOfDate,
   onEditRequest,
   onRequestReanalyse,
   onGoToExport,
+  onComposeEmail,
+  onOpenPresentation,
   onAddConfirmed,
   onUpdateConfirmed,
   onRemoveConfirmed,
@@ -194,6 +202,12 @@ export function ReviewBriefStep({
 
   return (
     <div className="br-step-enter mx-auto max-w-[1440px] px-4 py-5 sm:px-6 sm:py-6">
+      <ReadinessPanel
+        readiness={readiness}
+        onComposeEmail={onComposeEmail}
+        onOpenPresentation={onOpenPresentation}
+      />
+
       {/* Review summary strip — derived directly from actual brief items, zero pills */}
       <div className="mb-5 flex flex-wrap items-center justify-between gap-4 border-b border-slate-200/90 pb-4 dark:border-slate-800">
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">

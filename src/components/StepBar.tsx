@@ -1,3 +1,4 @@
+import { motion } from 'framer-motion';
 import { Info } from 'lucide-react';
 import { WorkflowStep } from '../types/brief';
 
@@ -28,15 +29,26 @@ export function StepBar({ activeStep, hasAnalyzed, onSelectStep }: StepBarProps)
                 disabled={disabled}
                 onClick={() => onSelectStep(s.step)}
                 aria-current={isActive ? 'step' : undefined}
-                className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-colors sm:text-sm ${
+                className={`relative z-10 inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-colors sm:text-sm ${
                   isActive
-                    ? 'bg-[#0F172A] text-white dark:bg-indigo-500 dark:text-white'
+                    ? 'text-white'
                     : disabled
                     ? 'cursor-not-allowed text-slate-400 dark:text-slate-600'
                     : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-50'
                 }`}
               >
-                <span className={`font-mono text-[11px] tabular-nums ${isActive ? 'text-indigo-200 dark:text-indigo-100' : 'text-slate-400 dark:text-slate-500'}`}>
+                {isActive && (
+                  <motion.span
+                    layoutId="workflow-step-pill"
+                    transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                    className="absolute inset-0 -z-10 rounded-lg bg-[#0F172A] dark:bg-indigo-500"
+                  />
+                )}
+                <span
+                  className={`font-mono text-[11px] tabular-nums ${
+                    isActive ? 'text-indigo-200 dark:text-indigo-100' : 'text-slate-400 dark:text-slate-500'
+                  }`}
+                >
                   {s.num}
                 </span>
                 <span>{s.label}</span>
