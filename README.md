@@ -4,7 +4,7 @@ BriefReady is an evidence-backed project brief workspace that turns client reque
 
 ## Demo
 
-No live demo URL or screenshot is currently included in the repository. Add a deployed application URL and representative interface images here after publication.
+live demo URL:https://briefready-htf-2026-28f9a.web.app/
 
 ## Problem Statement
 
