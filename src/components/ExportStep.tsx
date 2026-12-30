@@ -17,19 +17,19 @@ interface ExportStepProps {
   onCopyFullBrief: (formatted: string) => Promise<boolean>;
 }
 
-const FORMAT_META: Record<ExportFormat, { label: string; ext: ExportFormat; mime: string }> = {
-  txt: { label: 'Plain text', ext: 'txt', mime: 'text/plain;charset=utf-8' },
-  md: { label: 'Markdown', ext: 'md', mime: 'text/markdown;charset=utf-8' },
-  json: { label: 'JSON', ext: 'json', mime: 'application/json;charset=utf-8' },
+const FORMAT_META: Record<ExportFormat, { label: string; short: string; ext: ExportFormat; mime: string }> = {
+  txt: { label: 'Text file', short: 'Text', ext: 'txt', mime: 'text/plain;charset=utf-8' },
+  md: { label: 'Formatted notes', short: 'Notes', ext: 'md', mime: 'text/markdown;charset=utf-8' },
+  json: { label: 'Data file', short: 'Data', ext: 'json', mime: 'application/json;charset=utf-8' },
 };
 
 const SECTION_LABELS: Array<{ key: keyof ExportSectionPrefs; label: string; hint: string }> = [
-  { key: 'originalRequest', label: 'Original client request', hint: 'Verbatim message' },
-  { key: 'confirmed', label: 'Confirmed requirements', hint: 'With source quotes & exclusions' },
-  { key: 'unclear', label: 'Unclear wording', hint: 'Flagged vague phrases' },
-  { key: 'missing', label: 'Unresolved & missing decisions', hint: 'Conflicts, exclusions, reviewer answers' },
-  { key: 'deliverables', label: 'Proposed deliverables', hint: 'With approval caveat' },
-  { key: 'questions', label: 'Client questions', hint: 'Numbered list' },
+  { key: 'originalRequest', label: 'Original client request', hint: 'Exact message you pasted' },
+  { key: 'confirmed', label: 'Confirmed requirements', hint: 'Includes exact quotes & exclusions' },
+  { key: 'unclear', label: 'Unclear wording', hint: 'Words that need clarification' },
+  { key: 'missing', label: 'Open decisions & exclusions', hint: 'Conflicts, what is out, and your notes' },
+  { key: 'deliverables', label: 'Planned deliverables', hint: 'Checklist with approval note' },
+  { key: 'questions', label: 'Client questions', hint: 'Numbered list ready to send' },
 ];
 
 export function ExportStep({
@@ -63,7 +63,7 @@ export function ExportStep({
             Preview and export brief
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-            Choose sections and format, then copy, download as .txt, .md, or .json, or print to PDF.
+            Pick what to include, then copy, download, or save as a PDF.
           </p>
         </div>
 
@@ -95,7 +95,7 @@ export function ExportStep({
                     : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
                 }`}
               >
-                .{key}
+                {FORMAT_META[key].short}
               </button>
             ))}
           </div>
@@ -158,7 +158,7 @@ export function ExportStep({
               className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-800 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
             >
               <Download className="h-4 w-4" aria-hidden="true" />
-              Download .{FORMAT_META[format].ext}
+              Download {FORMAT_META[format].short.toLowerCase()}
             </button>
 
             <button
@@ -181,11 +181,8 @@ export function ExportStep({
         <div className="overflow-hidden rounded-xl border border-slate-200 bg-white lg:col-span-8 dark:border-slate-800 dark:bg-[#131D31]">
           <div className="flex items-center justify-between border-b border-slate-200/80 px-5 py-3 dark:border-slate-800 no-print">
             <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-              {FORMAT_META[format].label} preview
+              Preview
             </h2>
-            <span className="font-mono text-xs text-slate-500 tabular-nums dark:text-slate-400">
-              {previewText.length.toLocaleString()} chars
-            </span>
           </div>
           <pre className="max-h-[70vh] overflow-auto whitespace-pre-wrap break-words px-5 py-5 font-mono text-[13px] leading-relaxed text-slate-800 dark:text-slate-200">
             {previewText}

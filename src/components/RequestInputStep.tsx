@@ -54,7 +54,7 @@ export function RequestInputStep({
     const file = e.target.files?.[0];
     if (!file) return;
     if (!/\.(txt|md|markdown)$/i.test(file.name)) {
-      setUploadNotice('Please choose a .txt or .md file.');
+      setUploadNotice('Please pick a plain text or notes file (.txt or .md).');
       e.target.value = '';
       return;
     }
@@ -69,7 +69,7 @@ export function RequestInputStep({
       onChangeRequest(content);
       setInputMode('single');
       setTouchedBlank(false);
-      setUploadNotice(`Loaded ${file.name} (${content.length.toLocaleString()} chars).`);
+      setUploadNotice(`Loaded ${file.name}.`);
     };
     reader.onerror = () => {
       setUploadNotice('Could not read that file. Please copy and paste its text.');
@@ -215,7 +215,7 @@ export function RequestInputStep({
             className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-[#131D31] dark:text-slate-200 dark:hover:bg-slate-800"
           >
             <FileUp className="h-3.5 w-3.5" aria-hidden="true" />
-            Upload .txt / .md
+            Upload text file
           </button>
         </div>
       </div>
@@ -234,12 +234,11 @@ export function RequestInputStep({
               htmlFor="client-request-input"
               className="text-xs font-medium text-slate-700 dark:text-slate-300"
             >
-              Client message or email (plain text only)
+              Client message or email
             </label>
             <div className="flex items-center gap-3">
               <span className="font-mono text-xs text-slate-500 tabular-nums dark:text-slate-400">
-                {charCount.toLocaleString()} {charCount === 1 ? 'char' : 'chars'}
-                {lineCount > 0 ? ` · ${lineCount} ${lineCount === 1 ? 'line' : 'lines'}` : ''}
+                {lineCount > 0 ? `${lineCount} ${lineCount === 1 ? 'line' : 'lines'}` : ''}
               </span>
               {originalRequest.length > 0 && (
                 <button
@@ -336,7 +335,7 @@ export function RequestInputStep({
                   );
                   syncThreadToRequest(next);
                 }}
-                placeholder="Paste this email or chat message verbatim…"
+                placeholder="Paste this message exactly as sent…"
                 className="mt-2.5 block w-full resize-y bg-transparent text-sm leading-relaxed text-slate-900 placeholder:text-slate-400 outline-none dark:text-slate-100 dark:placeholder:text-slate-500"
               />
             </div>
@@ -353,7 +352,7 @@ export function RequestInputStep({
               Add message
             </button>
             <span className="font-mono text-xs text-slate-500 tabular-nums dark:text-slate-400">
-              Combined: {charCount.toLocaleString()} chars · {lineCount} lines
+              {lineCount} {lineCount === 1 ? 'line' : 'lines'} total
             </span>
           </div>
         </div>
@@ -370,7 +369,7 @@ export function RequestInputStep({
           ) : (
             <span className="inline-flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
               <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              Analysed locally in your browser. HTML and scripts stay plain text.
+              Your message stays private on your device.
             </span>
           )}
         </div>

@@ -107,8 +107,8 @@ export function TopBar({
         <button
           type="button"
           onClick={onOpenCommandPalette}
-          aria-label="Open command palette"
-          title="Command palette (Ctrl/Cmd + K)"
+          aria-label="Open quick actions"
+          title="Quick actions"
           className="hidden items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 sm:inline-flex dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
         >
           <Command className="h-3.5 w-3.5" aria-hidden="true" />

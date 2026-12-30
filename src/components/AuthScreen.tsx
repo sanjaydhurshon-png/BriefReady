@@ -244,7 +244,7 @@ export function AuthScreen({
             <div className="mt-5 flex items-start gap-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
               <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <p>
-                Cloud briefs and snapshots are private to your Google account and protected by strict per-user database rules.
+                Your saved briefs are private to your Google account — only you can see them.
               </p>
             </div>
           </div>
@@ -357,7 +357,7 @@ export function AuthScreen({
             </AnimatePresence>
 
             <div className="mt-6 flex items-center justify-between border-t border-slate-200/80 pt-4 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
-              <span>Live cloud sync with Firestore &amp; Google Sign-In</span>
+              <span>Automatically saved to your Google account</span>
               <span className="font-mono">⌘K</span>
             </div>
           </motion.div>

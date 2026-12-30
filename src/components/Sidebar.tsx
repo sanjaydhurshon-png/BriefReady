@@ -281,7 +281,7 @@ export function Sidebar({
           <Lock className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
           <p>
             {session
-              ? 'Drafts sync privately to your Google account in Firestore.'
+              ? 'Your briefs are saved privately to your Google account.'
               : 'Guest drafts stay on this device and can be deleted anytime.'}
           </p>
         </div>

@@ -92,7 +92,7 @@ export function SourceHighlightPane({
             Original client request
           </h2>
           <p className="text-xs text-slate-500 tabular-nums dark:text-slate-400">
-            Verbatim plain text · {lines.length} {lines.length === 1 ? 'line' : 'lines'}
+            Original message · {lines.length} {lines.length === 1 ? 'line' : 'lines'}
           </p>
         </div>
         <button

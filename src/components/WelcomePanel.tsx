@@ -69,7 +69,7 @@ export function WelcomePanel({
             Review brief
           </h2>
           <p className="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-            Trace every extracted point to its source quote. Ambiguities and conflicts stay flagged.
+            See exactly where each point came from. Unclear words and conflicting dates are highlighted.
           </p>
         </div>
         <div>
@@ -86,11 +86,11 @@ export function WelcomePanel({
       <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-500 dark:text-slate-400">
         <span className="inline-flex items-center gap-1.5">
           <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          Processed locally on this device — nothing is uploaded
+          Stays private on your device
         </span>
         <span className="inline-flex items-center gap-1.5">
           <FileCheck2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          No account, API key, or external service required
+          Works right away — no sign-up required
         </span>
       </div>
     </div>

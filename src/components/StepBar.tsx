@@ -63,7 +63,7 @@ export function StepBar({ activeStep, hasAnalyzed, onSelectStep }: StepBarProps)
 
         <p className="hidden items-center gap-1.5 py-2 text-xs text-slate-500 md:inline-flex dark:text-slate-400">
           <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#166534] dark:text-[#4ADE80]" aria-hidden="true" />
-          Every claim stays pinned to its source quote.
+          Every point links back to the client&apos;s exact words.
         </p>
       </div>
     </div>

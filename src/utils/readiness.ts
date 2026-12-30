@@ -82,8 +82,8 @@ export function calculateScopeReadiness(draft: BriefDraft): ScopeReadinessResult
     signals.push({
       id: 'sig-conflict',
       severity: 'coral',
-      title: `${conflictCount} conflicting ${conflictCount === 1 ? 'statement' : 'statements'}`,
-      detail: 'Never pick silently between competing dates or contradictory feature requests.',
+      title: `${conflictCount} conflicting ${conflictCount === 1 ? 'detail' : 'details'}`,
+      detail: 'Ask the client which date or request applies before starting.',
     });
   }
 
@@ -92,7 +92,7 @@ export function calculateScopeReadiness(draft: BriefDraft): ScopeReadinessResult
       id: 'sig-open',
       severity: openCount >= 3 ? 'coral' : 'amber',
       title: `${openCount} missing ${openCount === 1 ? 'decision' : 'decisions'}`,
-      detail: 'Unstated scope items frequently cause unplanned revisions later.',
+      detail: 'Missing details can lead to extra work and surprises later.',
     });
   }
 
@@ -101,7 +101,7 @@ export function calculateScopeReadiness(draft: BriefDraft): ScopeReadinessResult
       id: 'sig-unclear',
       severity: 'amber',
       title: `${unclearCount} vague ${unclearCount === 1 ? 'phrase' : 'phrases'} flagged`,
-      detail: 'Replace subjective wording with concrete examples or measurable criteria.',
+      detail: 'Ask for clear examples or specific details instead of vague words.',
     });
   }
 
@@ -109,8 +109,8 @@ export function calculateScopeReadiness(draft: BriefDraft): ScopeReadinessResult
     signals.push({
       id: 'sig-reviewer',
       severity: 'amber',
-      title: `${reviewerAddedCount} reviewer-added ${reviewerAddedCount === 1 ? 'item' : 'items'} unconfirmed`,
-      detail: 'Get written client confirmation before treating added items as agreed scope.',
+      title: `${reviewerAddedCount} added ${reviewerAddedCount === 1 ? 'item' : 'items'} to confirm`,
+      detail: 'Check with the client before counting items you added.',
     });
   }
 
@@ -118,8 +118,8 @@ export function calculateScopeReadiness(draft: BriefDraft): ScopeReadinessResult
     signals.push({
       id: 'sig-review',
       severity: 'amber',
-      title: `${needsReviewCount} unmatched ${needsReviewCount === 1 ? 'statement' : 'statements'}`,
-      detail: 'Review lines the rule-based engine placed in Needs review.',
+      title: `${needsReviewCount} ${needsReviewCount === 1 ? 'line needs' : 'lines need'} a quick look`,
+      detail: 'Double-check lines that were not sorted automatically.',
     });
   }
 
@@ -127,8 +127,8 @@ export function calculateScopeReadiness(draft: BriefDraft): ScopeReadinessResult
     signals.push({
       id: 'sig-excluded',
       severity: 'green',
-      title: `${excludedCount} explicit ${excludedCount === 1 ? 'exclusion' : 'exclusions'} captured`,
-      detail: 'Documented exclusions protect both sides from scope drift.',
+      title: `${excludedCount} ${excludedCount === 1 ? 'item' : 'items'} left out on purpose`,
+      detail: 'Writing down what is excluded helps avoid extra requests later.',
     });
   }
 

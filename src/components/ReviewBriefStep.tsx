@@ -1017,7 +1017,7 @@ export function ReviewBriefStep({
                 draft.needsReview.length,
                 <HelpCircle className="h-4.5 w-4.5" />,
                 'text-slate-600 dark:text-slate-300',
-                'Statements the rule-based engine could not classify confidently — never guessed as requirements.'
+                'Lines that were not clear enough to sort automatically. Review them yourself so nothing is missed.'
               )}
               {openSections.needsReview && (
                 <div className="border-t border-slate-200/80 px-5 pb-4 pt-3 dark:border-slate-800">

@@ -73,9 +73,6 @@ export function ReadinessPanel({
             <p className="max-w-2xl text-sm leading-snug text-[#14181F] dark:text-[#F1F3F5]">
               {readiness.summary}
             </p>
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              {readiness.formulaNote}
-            </p>
           </div>
         </div>
 

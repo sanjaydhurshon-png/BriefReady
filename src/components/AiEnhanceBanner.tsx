@@ -27,8 +27,8 @@ export function AiEnhanceBanner({
     try {
       const suggestions = await requestAiEnhancement(originalRequest);
       setResult(suggestions);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not run AI enhancement.');
+    } catch {
+      setError('Could not get extra suggestions right now. You can keep editing your brief.');
     } finally {
       setLoading(false);
     }
@@ -42,21 +42,21 @@ export function AiEnhanceBanner({
     : 0;
 
   return (
-    <div className="mt-4 rounded-xl border border-slate-200 bg-white px-4 py-3.5 dark:border-slate-800 dark:bg-[#131D31]">
+    <div className="mt-4 rounded-lg border border-[#E2E0D8] bg-[#FFFFFF] px-4 py-3.5 dark:border-[#262C38] dark:bg-[#151922]">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-start gap-2.5">
-          <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
+          <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[#1E40AF] dark:text-[#60A5FA]" aria-hidden="true" />
           <div className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-            <span className="font-semibold text-slate-900 dark:text-slate-100">
-              Optional AI assist
+            <span className="font-semibold text-[#14181F] dark:text-[#F1F3F5]">
+              Extra AI review
             </span>{' '}
             {available ? (
               <span>
-                ({aiHealth?.model || 'Gemini'}) — every AI suggestion is strictly verified against your exact source quotes before merging.
+                — every suggestion is checked against the client&apos;s exact words before it&apos;s added.
               </span>
             ) : (
               <span>
-                — running in local rule-based mode. Start the API server with <code className="rounded bg-slate-100 px-1 py-0.5 font-mono text-[11px] dark:bg-slate-800">GEMINI_API_KEY</code> to enable opt-in AI enhancement.
+                — using the built-in quick review right now.
               </span>
             )}
           </div>
@@ -66,40 +66,36 @@ export function AiEnhanceBanner({
           type="button"
           onClick={handleEnhance}
           disabled={!available || loading || !originalRequest.trim()}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-medium text-indigo-700 transition-colors hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-45 dark:border-indigo-800 dark:bg-indigo-950/40 dark:text-indigo-300 dark:hover:bg-indigo-900/50"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-[#E2E0D8] bg-[#F7F6F2] px-3 py-1.5 text-xs font-medium text-[#14181F] transition-colors hover:bg-[#EFEDE6] disabled:cursor-not-allowed disabled:opacity-45 dark:border-[#262C38] dark:bg-[#1C2230] dark:text-[#F1F3F5] dark:hover:bg-[#262C38]"
         >
           {loading ? (
             <>
               <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-              Verifying quotes…
+              Checking message…
             </>
           ) : (
             <>
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              Enhance with AI
+              Get AI suggestions
             </>
           )}
         </button>
       </div>
 
       {error && (
-        <p className="mt-2.5 text-xs font-medium text-[#C94A38] dark:text-[#F48371]" role="alert">
+        <p className="mt-2.5 text-xs font-medium text-[#B83B28] dark:text-[#F28473]" role="alert">
           {error}
         </p>
       )}
 
       {result && (
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5 text-xs text-emerald-950 dark:border-emerald-800/70 dark:bg-emerald-950/30 dark:text-emerald-100">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-md border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5 text-xs text-emerald-950 dark:border-emerald-800/70 dark:bg-emerald-950/30 dark:text-emerald-100">
           <div className="flex items-start gap-2">
-            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#166534] dark:text-[#4ADE80]" aria-hidden="true" />
             <span>
-              Verified <strong>{totalNew}</strong> grounded {totalNew === 1 ? 'item' : 'items'}
-              {result.confirmed.length > 0 ? ` · ${result.confirmed.length} req` : ''}
-              {result.unclear.length > 0 ? ` · ${result.unclear.length} unclear` : ''}
-              {result.missing.length > 0 ? ` · ${result.missing.length} decision` : ''}
-              {result.questions.length > 0 ? ` · ${result.questions.length} Q` : ''}
+              Found <strong>{totalNew}</strong> {totalNew === 1 ? 'suggestion' : 'suggestions'} backed by the client&apos;s exact words
               {result.rejectedCount > 0
-                ? ` (${result.rejectedCount} ungrounded AI ${result.rejectedCount === 1 ? 'item' : 'items'} rejected)`
+                ? ` (${result.rejectedCount} skipped because they didn't match the message)`
                 : ''}.
             </span>
           </div>
@@ -111,15 +107,15 @@ export function AiEnhanceBanner({
                 setResult(null);
               }}
               disabled={totalNew === 0}
-              className="inline-flex items-center gap-1 rounded-md bg-emerald-700 px-2.5 py-1 text-xs font-medium text-white hover:bg-emerald-800 disabled:opacity-45 dark:bg-emerald-600 dark:hover:bg-emerald-500"
+              className="inline-flex items-center gap-1 rounded-md bg-[#166534] px-2.5 py-1 text-xs font-medium text-white hover:bg-emerald-800 disabled:opacity-45 dark:bg-emerald-600 dark:hover:bg-emerald-500"
             >
               <Check className="h-3.5 w-3.5" aria-hidden="true" />
-              Merge verified items
+              Add to brief
             </button>
             <button
               type="button"
               onClick={() => setResult(null)}
-              className="text-xs font-medium text-emerald-800 hover:underline dark:text-emerald-300"
+              className="text-xs font-medium text-[#166534] hover:underline dark:text-emerald-300"
             >
               Dismiss
             </button>
