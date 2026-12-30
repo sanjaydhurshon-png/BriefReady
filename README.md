@@ -49,6 +49,42 @@ The result is a three-step workflow that helps freelancers and small teams revie
 | Testing | Vitest |
 | Package managers | npm and Bun lockfiles are included |
 
+## Project Structure (Frontend vs Backend)
+
+```text
+BriefReady/
+├── Frontend (React + Vite + Tailwind — deployed to Firebase Hosting)
+│   ├── index.html                    # App shell, metadata, favicon
+│   ├── public/favicon.svg            # Brand icon
+│   ├── src/App.tsx                   # Main workspace & workflow shell
+│   ├── src/index.css                 # Theme tokens, scrollbars, print styles
+│   ├── src/components/               # UI screens, panels, modals
+│   ├── src/services/aiEnhance.ts     # Client helper for optional AI review
+│   ├── src/storage/                  # Browser localStorage draft persistence
+│   ├── src/data/samples.ts           # Built-in example requests
+│   └── src/firebase/                 # Google Auth & Firestore client SDK
+│
+├── Backend & Shared Logic (Node/Express — deployed to Render)
+│   ├── server.ts                     # Express API (/api/health, /api/enhance)
+│   ├── src/engine/analyzer.ts        # Deterministic rule-based analysis engine
+│   ├── src/utils/quoteVerifier.ts    # Shared verbatim quote verifier
+│   ├── src/utils/exportBrief.ts      # Text, Markdown, and JSON exporters
+│   ├── src/utils/readiness.ts        # Scope readiness calculator
+│   └── src/utils/threadFormatter.ts  # Multi-message thread formatter
+│
+├── Security & Tests
+│   ├── firestore.rules               # Owner-only Firestore security rules
+│   ├── security_spec.md              # Security invariants & test cases
+│   └── src/**/__tests__/             # Vitest unit tests (22 tests)
+│
+└── Deployment & Config
+    ├── firebase.json                 # Firebase Hosting & Firestore config
+    ├── .firebaserc                   # Target Firebase project
+    ├── render.yaml                   # Render Blueprint for Express API
+    ├── vite.config.ts                # Vite build & local /api dev proxy
+    └── .env.example                  # Required env var template (no secrets)
+```
+
 ## Architecture Overview
 
 BriefReady uses a React single-page application for the three-step brief workflow. The default analysis engine runs entirely in the browser and does not require an API key.
