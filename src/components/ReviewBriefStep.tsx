@@ -117,8 +117,8 @@ export function ReviewBriefStep({
     confirmed: true,
     unclear: true,
     missing: true,
-    needsReview: true,
-    deliverables: true,
+    needsReview: false,
+    deliverables: false,
     questions: true,
   });
 
@@ -1045,18 +1045,18 @@ export function ReviewBriefStep({
           )}
 
           {/* D. Proposed deliverables */}
-          <section className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#131D31]">
+          <section className="overflow-hidden rounded-lg border border-[#E2E0D8] bg-[#FFFFFF] dark:border-[#262C38] dark:bg-[#151922]">
             {renderSectionHeader(
               'deliverables',
               'D',
-              'Proposed deliverables',
+              'Planned deliverables',
               draft.deliverables.length,
               <CheckCircle2 className="h-4.5 w-4.5" />,
-              'text-indigo-600 dark:text-indigo-400',
-              'Editable checklist built from stated requirements, with optional items kept separate.'
+              'text-[#1E40AF] dark:text-[#60A5FA]',
+              'Checklist built from the message, with extra suggestions kept separate.'
             )}
             {openSections.deliverables && (
-              <div className="border-t border-slate-200/80 px-5 pb-5 pt-4 dark:border-slate-800">
+              <div className="border-t border-[#E2E0D8] px-5 pb-5 pt-4 dark:border-[#262C38]">
                 <DeliverablesPanel
                   items={draft.deliverables}
                   onToggle={onToggleDeliverable}
@@ -1069,7 +1069,7 @@ export function ReviewBriefStep({
           </section>
 
           {/* E. Client questions */}
-          <section className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#131D31]">
+          <section className="overflow-hidden rounded-lg border border-[#E2E0D8] bg-[#FFFFFF] dark:border-[#262C38] dark:bg-[#151922]">
             {renderSectionHeader(
               'questions',
               'E',
@@ -1077,10 +1077,10 @@ export function ReviewBriefStep({
               draft.questions.length,
               <HelpCircle className="h-4.5 w-4.5" />,
               'text-slate-700 dark:text-slate-300',
-              'Deduplicated list ready to copy and send to the client.'
+              'Ready-to-send list of questions for the client.'
             )}
             {openSections.questions && (
-              <div className="border-t border-slate-200/80 px-5 pb-5 pt-4 dark:border-slate-800">
+              <div className="border-t border-[#E2E0D8] px-5 pb-5 pt-4 dark:border-[#262C38]">
                 <QuestionsPanel
                   questions={draft.questions}
                   onAdd={onAddQuestion}
@@ -1092,6 +1092,36 @@ export function ReviewBriefStep({
               </div>
             )}
           </section>
+
+          {/* Final review and next-step bar */}
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#E2E0D8] bg-[#FFFFFF] px-5 py-4 dark:border-[#262C38] dark:bg-[#151922]">
+            <div className="text-sm">
+              <p className="font-semibold text-[#14181F] dark:text-[#F1F3F5]">
+                {readiness.conflictCount > 0
+                  ? `${readiness.conflictCount} conflicting ${readiness.conflictCount === 1 ? 'detail needs' : 'details need'} confirmation`
+                  : readiness.label}
+              </p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                When you are happy with this brief, move on to copy, download, or save a PDF.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={onComposeEmail}
+                className="rounded-md border border-[#E2E0D8] bg-[#F7F6F2] px-3.5 py-2 text-xs font-medium text-[#14181F] transition-colors hover:bg-[#EFEDE6] dark:border-[#262C38] dark:bg-[#1C2230] dark:text-[#F1F3F5] dark:hover:bg-[#262C38]"
+              >
+                Draft email
+              </button>
+              <button
+                type="button"
+                onClick={onGoToExport}
+                className="rounded-md bg-[#1E40AF] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[#1E3A8A] dark:bg-[#3B82F6] dark:text-[#0E1116] dark:hover:bg-[#60A5FA]"
+              >
+                Continue to export
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </div>

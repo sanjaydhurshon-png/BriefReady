@@ -79,7 +79,7 @@ export function ExportStep({
 
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
         {/* Controls sidebar */}
-        <div className="rounded-xl border border-slate-200 bg-white p-5 lg:col-span-4 dark:border-slate-800 dark:bg-[#131D31] no-print">
+        <div className="rounded-lg border border-[#E2E0D8] bg-[#FFFFFF] p-5 lg:sticky lg:top-6 lg:col-span-4 dark:border-[#262C38] dark:bg-[#151922] no-print">
           <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
             Export format
           </h2>
@@ -178,13 +178,13 @@ export function ExportStep({
         </div>
 
         {/* Live preview */}
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white lg:col-span-8 dark:border-slate-800 dark:bg-[#131D31]">
-          <div className="flex items-center justify-between border-b border-slate-200/80 px-5 py-3 dark:border-slate-800 no-print">
-            <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+        <div className="overflow-hidden rounded-lg border border-[#E2E0D8] bg-[#FFFFFF] lg:col-span-8 dark:border-[#262C38] dark:bg-[#151922]">
+          <div className="flex items-center justify-between border-b border-[#E2E0D8] px-5 py-3 dark:border-[#262C38] no-print">
+            <h2 className="text-sm font-semibold text-[#14181F] dark:text-[#F1F3F5]">
               Preview
             </h2>
           </div>
-          <pre className="max-h-[70vh] overflow-auto whitespace-pre-wrap break-words px-5 py-5 font-mono text-[13px] leading-relaxed text-slate-800 dark:text-slate-200">
+          <pre className="whitespace-pre-wrap break-words px-5 py-5 font-mono text-[13px] leading-relaxed text-[#14181F] dark:text-slate-200">
             {previewText}
           </pre>
         </div>

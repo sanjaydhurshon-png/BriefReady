@@ -85,10 +85,10 @@ export function SourceHighlightPane({
   const lines = originalRequest.split('\n');
 
   return (
-    <div className="flex h-full flex-col rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#131D31]">
-      <div className="flex items-center justify-between gap-3 border-b border-slate-200/90 px-4 py-3 dark:border-slate-800">
+    <div className="flex h-full flex-col rounded-lg border border-[#E2E0D8] bg-[#FFFFFF] dark:border-[#262C38] dark:bg-[#151922]">
+      <div className="flex items-center justify-between gap-3 border-b border-[#E2E0D8] px-4 py-3 dark:border-[#262C38]">
         <div>
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+          <h2 className="text-sm font-semibold text-[#14181F] dark:text-[#F1F3F5]">
             Original client request
           </h2>
           <p className="text-xs text-slate-500 tabular-nums dark:text-slate-400">
@@ -105,8 +105,8 @@ export function SourceHighlightPane({
         </button>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-4 py-4">
-        <div className="whitespace-pre-wrap break-words font-sans text-[14.5px] leading-7 text-slate-800 dark:text-slate-200">
+      <div className="flex-1 overflow-y-auto px-5 py-4">
+        <div className="max-w-[65ch] whitespace-pre-wrap break-words font-sans text-[15px] leading-[1.75] text-[#14181F] dark:text-slate-200">
           {runs.map((run, idx) =>
             run.highlighted ? (
               <mark
@@ -123,7 +123,7 @@ export function SourceHighlightPane({
         </div>
       </div>
 
-      <div className="border-t border-slate-200/80 px-4 py-2.5 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
+      <div className="border-t border-[#E2E0D8] px-4 py-2.5 text-xs text-slate-500 dark:border-[#262C38] dark:text-slate-400">
         {activeSpans.length > 0 ? (
           <span>
             Highlighting exact quote from line {activeSpans[0].line}

@@ -80,18 +80,18 @@ export function ReadinessPanel({
           <button
             type="button"
             onClick={onComposeEmail}
-            className="inline-flex items-center gap-1.5 rounded-md border border-[#E2E0D8] bg-[#F7F6F2] px-3.5 py-2 text-xs font-medium text-[#14181F] transition-colors hover:bg-[#EFEDE6] dark:border-[#262C38] dark:bg-[#1C2230] dark:text-[#F1F3F5] dark:hover:bg-[#262C38]"
+            className="inline-flex items-center gap-1.5 rounded-md border border-[#E2E0D8] bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#14181F] transition-colors hover:bg-[#EFEDE6] dark:border-[#262C38] dark:bg-[#1C2230] dark:text-[#F1F3F5] dark:hover:bg-[#262C38]"
           >
             <Mail className="h-3.5 w-3.5" aria-hidden="true" />
-            Draft client email
+            Draft email
           </button>
           <button
             type="button"
             onClick={onOpenPresentation}
-            className="inline-flex items-center gap-1.5 rounded-md bg-[#14181F] px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-[#262C38] dark:bg-[#3B82F6] dark:text-[#0E1116] dark:hover:bg-[#60A5FA]"
+            className="inline-flex items-center gap-1.5 rounded-md border border-[#E2E0D8] bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#14181F] transition-colors hover:bg-[#EFEDE6] dark:border-[#262C38] dark:bg-[#1C2230] dark:text-[#F1F3F5] dark:hover:bg-[#262C38]"
           >
             <Presentation className="h-3.5 w-3.5" aria-hidden="true" />
-            Present brief
+            Present
           </button>
         </div>
       </div>
