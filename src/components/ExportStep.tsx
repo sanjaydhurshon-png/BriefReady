@@ -1,7 +1,14 @@
 import { useMemo, useState } from 'react';
-import { ArrowLeft, Check, Copy, Download, Info } from 'lucide-react';
+import { ArrowLeft, Check, Copy, Download, Info, Printer } from 'lucide-react';
 import { BriefDraft, ExportSectionPrefs } from '../types/brief';
-import { downloadTextFile, formatBriefAsText } from '../utils/exportBrief';
+import {
+  downloadFile,
+  formatBriefAsJson,
+  formatBriefAsMarkdown,
+  formatBriefAsText,
+} from '../utils/exportBrief';
+
+type ExportFormat = 'txt' | 'md' | 'json';
 
 interface ExportStepProps {
   draft: BriefDraft;
@@ -9,6 +16,12 @@ interface ExportStepProps {
   onBackToReview: () => void;
   onCopyFullBrief: (formatted: string) => Promise<boolean>;
 }
+
+const FORMAT_META: Record<ExportFormat, { label: string; ext: ExportFormat; mime: string }> = {
+  txt: { label: 'Plain text', ext: 'txt', mime: 'text/plain;charset=utf-8' },
+  md: { label: 'Markdown', ext: 'md', mime: 'text/markdown;charset=utf-8' },
+  json: { label: 'JSON', ext: 'json', mime: 'application/json;charset=utf-8' },
+};
 
 const SECTION_LABELS: Array<{ key: keyof ExportSectionPrefs; label: string; hint: string }> = [
   { key: 'originalRequest', label: 'Original client request', hint: 'Verbatim message' },
@@ -26,8 +39,13 @@ export function ExportStep({
   onCopyFullBrief,
 }: ExportStepProps) {
   const [copiedJustNow, setCopiedJustNow] = useState(false);
+  const [format, setFormat] = useState<ExportFormat>('txt');
 
-  const previewText = useMemo(() => formatBriefAsText(draft), [draft]);
+  const previewText = useMemo(() => {
+    if (format === 'md') return formatBriefAsMarkdown(draft);
+    if (format === 'json') return formatBriefAsJson(draft);
+    return formatBriefAsText(draft);
+  }, [draft, format]);
 
   const handleCopy = async () => {
     const ok = await onCopyFullBrief(previewText);
@@ -39,7 +57,7 @@ export function ExportStep({
 
   return (
     <div className="br-step-enter mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-4 no-print">
         <div>
           <p className="font-mono text-xs text-slate-500 tabular-nums dark:text-slate-400">
             03 — Copy and share
@@ -48,7 +66,7 @@ export function ExportStep({
             Preview and export brief
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-            Select which sections to include, then copy the plain-text brief or download a file to share.
+            Select sections and format, then copy, download as `.txt`, `.md`, or `.json`, or print to PDF.
           </p>
         </div>
 
@@ -64,8 +82,28 @@ export function ExportStep({
 
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
         {/* Controls sidebar */}
-        <div className="rounded-xl border border-slate-200 bg-white p-5 lg:col-span-4 dark:border-slate-800 dark:bg-[#131D31]">
+        <div className="rounded-xl border border-slate-200 bg-white p-5 lg:col-span-4 dark:border-slate-800 dark:bg-[#131D31] no-print">
           <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+            Export format
+          </h2>
+          <div className="mt-2.5 grid grid-cols-3 gap-1.5 rounded-lg bg-slate-100 p-1 dark:bg-slate-900">
+            {(['txt', 'md', 'json'] as ExportFormat[]).map((key) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setFormat(key)}
+                className={`rounded-md px-2 py-1.5 text-xs font-medium transition-colors ${
+                  format === key
+                    ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-700 dark:text-slate-50'
+                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
+                }`}
+              >
+                .{key}
+              </button>
+            ))}
+          </div>
+
+          <h2 className="mt-5 text-sm font-semibold text-slate-900 dark:text-slate-100">
             Sections to include
           </h2>
           <ul className="mt-3 space-y-2.5">
@@ -105,18 +143,34 @@ export function ExportStep({
               ) : (
                 <>
                   <Copy className="h-4 w-4" aria-hidden="true" />
-                  Copy full brief
+                  Copy {FORMAT_META[format].label.toLowerCase()}
                 </>
               )}
             </button>
 
             <button
               type="button"
-              onClick={() => downloadTextFile(draft.title || 'project-brief', previewText)}
+              onClick={() =>
+                downloadFile(
+                  draft.title || 'project-brief',
+                  previewText,
+                  FORMAT_META[format].ext,
+                  FORMAT_META[format].mime
+                )
+              }
               className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-800 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
             >
               <Download className="h-4 w-4" aria-hidden="true" />
-              Download as text
+              Download .{FORMAT_META[format].ext}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-800 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+            >
+              <Printer className="h-4 w-4" aria-hidden="true" />
+              Print / Save PDF
             </button>
           </div>
 
@@ -126,11 +180,11 @@ export function ExportStep({
           </p>
         </div>
 
-        {/* Live plain-text preview */}
+        {/* Live preview */}
         <div className="overflow-hidden rounded-xl border border-slate-200 bg-white lg:col-span-8 dark:border-slate-800 dark:bg-[#131D31]">
-          <div className="flex items-center justify-between border-b border-slate-200/80 px-5 py-3 dark:border-slate-800">
+          <div className="flex items-center justify-between border-b border-slate-200/80 px-5 py-3 dark:border-slate-800 no-print">
             <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-              Plain-text preview
+              {FORMAT_META[format].label} preview
             </h2>
             <span className="font-mono text-xs text-slate-500 tabular-nums dark:text-slate-400">
               {previewText.length.toLocaleString()} chars

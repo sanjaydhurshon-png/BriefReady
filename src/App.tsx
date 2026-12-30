@@ -61,6 +61,8 @@ import { SnapshotsModal } from './components/SnapshotsModal';
 import { CommandItem, CommandPalette } from './components/CommandPalette';
 import { PresentationModal } from './components/PresentationModal';
 import { ToastMessage, UndoToast } from './components/UndoToast';
+import { GuestImportBanner } from './components/GuestImportBanner';
+import { AiEnhanceSuggestions, AiHealthStatus, checkAiHealth } from './services/aiEnhance';
 
 function makeItemId(prefix: string): string {
   return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
@@ -101,6 +103,9 @@ export default function App() {
   });
   const [isLoadingCloud, setIsLoadingCloud] = useState(false);
   const [showWelcome, setShowWelcome] = useState<boolean>(false);
+  const [aiHealth, setAiHealth] = useState<AiHealthStatus | null>(null);
+  const [guestDraftsToImport, setGuestDraftsToImport] = useState<BriefDraft[]>([]);
+  const [importingGuests, setImportingGuests] = useState(false);
 
   const [snapshotsByDraft, setSnapshotsByDraft] = useState<Record<string, BriefSnapshot[]>>(() =>
     loadSnapshotsByDraft()
@@ -166,6 +171,11 @@ export default function App() {
       setActiveDraftId(nextActive);
       setShowWelcome(cloudBriefs.length === 0);
       setShowAuthScreen(false);
+      // Offer non-destructive import if local guest drafts exist and are not already in cloud
+      const localGuests = loadDrafts();
+      const cloudIds = new Set(cloudBriefs.map((b) => b.id));
+      const importable = localGuests.filter((g) => !cloudIds.has(g.id));
+      setGuestDraftsToImport(importable);
     } catch {
       showToast('Could not load cloud briefs right now. Please try refreshing.');
     } finally {
@@ -204,6 +214,11 @@ export default function App() {
     else root.classList.remove('dark');
     saveTheme(theme);
   }, [theme]);
+
+  // Check optional Gemini AI backend availability once on mount
+  useEffect(() => {
+    void checkAiHealth().then(setAiHealth);
+  }, []);
 
   // Global Cmd/Ctrl + K command palette shortcut
   useEffect(() => {
@@ -790,6 +805,41 @@ export default function App() {
               />
             )}
 
+            {firebaseUser && guestDraftsToImport.length > 0 && (
+              <div className="px-4 sm:px-6 no-print">
+                <GuestImportBanner
+                  guestDraftCount={guestDraftsToImport.length}
+                  importing={importingGuests}
+                  onDismiss={() => setGuestDraftsToImport([])}
+                  onImport={() => {
+                    if (!firebaseUser || importingGuests) return;
+                    setImportingGuests(true);
+                    const toImport = guestDraftsToImport;
+                    void Promise.all(
+                      toImport.map((d) => saveCloudBrief(firebaseUser.uid, d, true))
+                    )
+                      .then(() => {
+                        setDrafts((prev) => {
+                          const existingIds = new Set(prev.map((p) => p.id));
+                          const fresh = toImport.filter((d) => !existingIds.has(d.id));
+                          return [...fresh, ...prev];
+                        });
+                        setActiveDraftId((curr) => curr ?? toImport[0]?.id ?? null);
+                        setShowWelcome(false);
+                        setGuestDraftsToImport([]);
+                        showToast(
+                          `Imported ${toImport.length} local guest ${toImport.length === 1 ? 'draft' : 'drafts'} into your cloud account.`
+                        );
+                      })
+                      .catch(() => {
+                        showToast('Could not import local drafts right now. Please try again.');
+                      })
+                      .finally(() => setImportingGuests(false));
+                  }}
+                />
+              </div>
+            )}
+
             <main className="flex-1">
               <AnimatePresence mode="wait">
                 {!activeDraft ? (
@@ -842,6 +892,48 @@ export default function App() {
                       onGoToExport={() => handleSetStep(3)}
                       onComposeEmail={() => setEmailModal({ open: true, tab: 'client' })}
                       onOpenPresentation={() => setPresentationOpen(true)}
+                      aiHealth={aiHealth}
+                      onApplyAiSuggestions={(suggestions: AiEnhanceSuggestions) => {
+                        const prev = activeDraft;
+                        updateActiveDraft((d) => {
+                          const existingConf = new Set(d.confirmed.map((c) => c.text.toLowerCase()));
+                          const existingUnc = new Set(d.unclear.map((u) => u.term.toLowerCase()));
+                          const existingMiss = new Set(d.missing.map((m) => m.topic.toLowerCase()));
+                          const existingQ = new Set(d.questions.map((q) => q.text.toLowerCase()));
+
+                          return {
+                            ...d,
+                            hasUserEdits: true,
+                            confirmed: [
+                              ...d.confirmed,
+                              ...suggestions.confirmed.filter(
+                                (c) => !existingConf.has(c.text.toLowerCase())
+                              ),
+                            ],
+                            unclear: [
+                              ...d.unclear,
+                              ...suggestions.unclear.filter(
+                                (u) => !existingUnc.has(u.term.toLowerCase())
+                              ),
+                            ],
+                            missing: [
+                              ...d.missing,
+                              ...suggestions.missing.filter(
+                                (m) => !existingMiss.has(m.topic.toLowerCase())
+                              ),
+                            ],
+                            questions: [
+                              ...d.questions,
+                              ...suggestions.questions.filter(
+                                (q) => !existingQ.has(q.text.toLowerCase())
+                              ),
+                            ],
+                          };
+                        });
+                        showToast('Merged verified AI suggestions into your brief.', {
+                          onUndo: () => updateActiveDraft(() => prev),
+                        });
+                      }}
                       onAddConfirmed={(text, polarity) =>
                         updateActiveDraft((d) => ({
                           ...d,

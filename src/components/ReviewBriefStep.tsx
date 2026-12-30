@@ -30,7 +30,9 @@ import { SourceHighlightPane } from './SourceHighlightPane';
 import { DeliverablesPanel } from './DeliverablesPanel';
 import { QuestionsPanel } from './QuestionsPanel';
 import { ReadinessPanel } from './ReadinessPanel';
+import { AiEnhanceBanner } from './AiEnhanceBanner';
 import { ScopeReadinessResult } from '../utils/readiness';
+import { AiEnhanceSuggestions, AiHealthStatus } from '../services/aiEnhance';
 
 interface ReviewBriefStepProps {
   draft: BriefDraft;
@@ -41,6 +43,8 @@ interface ReviewBriefStepProps {
   onGoToExport: () => void;
   onComposeEmail: () => void;
   onOpenPresentation: () => void;
+  aiHealth?: AiHealthStatus | null;
+  onApplyAiSuggestions?: (suggestions: AiEnhanceSuggestions) => void;
   // Confirmed requirements
   onAddConfirmed: (text: string, polarity: 'included' | 'excluded') => void;
   onUpdateConfirmed: (id: string, text: string) => void;
@@ -81,6 +85,8 @@ export function ReviewBriefStep({
   onGoToExport,
   onComposeEmail,
   onOpenPresentation,
+  aiHealth,
+  onApplyAiSuggestions,
   onAddConfirmed,
   onUpdateConfirmed,
   onRemoveConfirmed,
@@ -207,6 +213,16 @@ export function ReviewBriefStep({
         onComposeEmail={onComposeEmail}
         onOpenPresentation={onOpenPresentation}
       />
+
+      {onApplyAiSuggestions && (
+        <div className="mb-5">
+          <AiEnhanceBanner
+            originalRequest={draft.originalRequest}
+            aiHealth={aiHealth ?? null}
+            onApplySuggestions={onApplyAiSuggestions}
+          />
+        </div>
+      )}
 
       {/* Review summary strip — derived directly from actual brief items, zero pills */}
       <div className="mb-5 flex flex-wrap items-center justify-between gap-4 border-b border-slate-200/90 pb-4 dark:border-slate-800">
