@@ -142,33 +142,6 @@ export function RequestInputStep({
         </div>
       )}
 
-      {/* Sample request picker */}
-      <div className="mt-6">
-        <p className="text-xs font-medium text-slate-600 dark:text-slate-400">
-          Load a sample request
-        </p>
-        <div className="mt-2 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-          {SAMPLE_REQUESTS.map((sample) => (
-            <button
-              key={sample.id}
-              type="button"
-              onClick={() => {
-                setTouchedBlank(false);
-                onLoadSample(sample);
-              }}
-              className="group rounded-lg border border-slate-200 bg-white px-3.5 py-3 text-left transition-colors hover:border-indigo-400 hover:bg-indigo-50/30 dark:border-slate-800 dark:bg-[#131D31] dark:hover:border-indigo-500/70 dark:hover:bg-indigo-950/20"
-            >
-              <div className="text-sm font-medium text-slate-900 group-hover:text-indigo-700 dark:text-slate-100 dark:group-hover:text-indigo-300">
-                {sample.label}
-              </div>
-              <div className="mt-1 text-xs leading-snug text-slate-500 dark:text-slate-400">
-                {sample.description}
-              </div>
-            </button>
-          ))}
-        </div>
-      </div>
-
       {/* Input mode toggle & file upload */}
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
         <div className="inline-flex rounded-lg bg-slate-100 p-1 dark:bg-slate-900" role="tablist" aria-label="Input mode">
@@ -228,8 +201,8 @@ export function RequestInputStep({
 
       {/* Main textarea or multi-message thread card */}
       {inputMode === 'single' ? (
-        <div className="mt-3 rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-[#131D31]">
-          <div className="flex items-center justify-between border-b border-slate-200/80 px-4 py-2.5 dark:border-slate-800">
+        <div className="mt-3 rounded-lg border border-[#E2E0D8] bg-[#FFFFFF] dark:border-[#262C38] dark:bg-[#151922]">
+          <div className="flex items-center justify-between border-b border-[#E2E0D8] px-4 py-2.5 dark:border-[#262C38]">
             <label
               htmlFor="client-request-input"
               className="text-xs font-medium text-slate-700 dark:text-slate-300"
@@ -265,11 +238,11 @@ export function RequestInputStep({
                 setTouchedBlank(false);
               }
             }}
-            placeholder="Example: Build a modern website quickly."
-            rows={11}
+            placeholder="Paste the client's email, chat message, or call notes here…"
+            rows={10}
             aria-describedby="request-validation-hint"
             aria-invalid={touchedBlank && isBlank}
-            className="block w-full resize-y rounded-b-xl bg-transparent px-4 py-4 font-sans text-[15px] leading-relaxed text-slate-900 placeholder:text-slate-400 outline-none dark:text-slate-100 dark:placeholder:text-slate-500"
+            className="block w-full resize-y rounded-b-lg bg-transparent px-4 py-4 font-sans text-[15px] leading-relaxed text-[#14181F] placeholder:text-slate-400 outline-none dark:text-[#F1F3F5] dark:placeholder:text-slate-500"
           />
         </div>
       ) : (
@@ -362,9 +335,9 @@ export function RequestInputStep({
       <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
         <div id="request-validation-hint" className="min-h-[20px] text-xs">
           {isBlank ? (
-            <span className={touchedBlank ? 'inline-flex items-center gap-1.5 font-medium text-[#C94A38] dark:text-[#F48371]' : 'text-slate-500 dark:text-slate-400'}>
+            <span className={touchedBlank ? 'inline-flex items-center gap-1.5 font-medium text-[#B83B28] dark:text-[#F28473]' : 'text-slate-500 dark:text-slate-400'}>
               {touchedBlank && <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
-              Paste a client message or load a sample above to generate a draft.
+              Paste a client message above, or try one of the examples below.
             </span>
           ) : (
             <span className="inline-flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
@@ -377,12 +350,48 @@ export function RequestInputStep({
         <button
           type="button"
           onClick={handleGenerateClick}
-          disabled={isBlank}
-          className="inline-flex items-center gap-2 rounded-md bg-[#1E40AF] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#1E3A8A] disabled:cursor-not-allowed disabled:opacity-45 dark:bg-[#3B82F6] dark:text-[#0E1116] dark:hover:bg-[#60A5FA]"
+          className="inline-flex items-center gap-2 rounded-md bg-[#1E40AF] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#1E3A8A] dark:bg-[#3B82F6] dark:text-[#0E1116] dark:hover:bg-[#60A5FA]"
         >
-          {hasAnalyzed ? 'Reanalyse draft' : 'Generate draft'}
+          {hasAnalyzed ? 'Reanalyse request' : 'Analyse request'}
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </button>
+      </div>
+
+      {/* Optional sample requests — placed quietly below the main task */}
+      <div className="mt-10 border-t border-[#E2E0D8] pt-6 dark:border-[#262C38]">
+        <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+          Or try an example request
+        </p>
+        <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+          {SAMPLE_REQUESTS.map((sample) => (
+            <button
+              key={sample.id}
+              type="button"
+              onClick={() => {
+                const isCustomText =
+                  originalRequest.trim().length > 0 &&
+                  !SAMPLE_REQUESTS.some((s) => s.text.trim() === originalRequest.trim());
+                if (
+                  isCustomText &&
+                  !window.confirm('Replace your current message with this example?')
+                ) {
+                  return;
+                }
+                setTouchedBlank(false);
+                setInputMode('single');
+                onLoadSample(sample);
+              }}
+              className="group rounded-lg border border-[#E2E0D8] bg-[#FFFFFF] px-3.5 py-3 text-left transition-colors hover:border-[#1E40AF] dark:border-[#262C38] dark:bg-[#151922] dark:hover:border-[#60A5FA]"
+            >
+              <div className="text-sm font-medium text-[#14181F] group-hover:text-[#1E40AF] dark:text-[#F1F3F5] dark:group-hover:text-[#60A5FA]">
+                {sample.label}
+              </div>
+              <div className="mt-1 text-xs leading-snug text-slate-500 dark:text-slate-400">
+                {sample.description}
+              </div>
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   );

@@ -74,8 +74,8 @@ export function ConfirmModal({
             onClick={onConfirm}
             className={`rounded-lg px-4 py-2 text-sm font-medium text-white transition-colors ${
               destructive
-                ? 'bg-[#C94A38] hover:bg-[#A93B2C] dark:bg-[#DC5A47] dark:hover:bg-[#C94A38]'
-                : 'bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-400'
+                ? 'bg-[#B83B28] hover:bg-[#992F1F] dark:bg-[#DC5A47] dark:hover:bg-[#B83B28]'
+                : 'bg-[#1E40AF] hover:bg-[#1E3A8A] dark:bg-[#3B82F6] dark:text-[#0E1116] dark:hover:bg-[#60A5FA]'
             }`}
           >
             {confirmLabel}

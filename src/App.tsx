@@ -708,7 +708,7 @@ export default function App() {
     if (!activeDraft) return { label: 'New brief', disabled: false, onClick: handleNewBrief };
     if (activeDraft.activeStep === 1) {
       return {
-        label: activeDraft.hasAnalyzed ? 'Reanalyse draft' : 'Generate draft',
+        label: activeDraft.hasAnalyzed ? 'Reanalyse request' : 'Analyse request',
         disabled: activeDraft.originalRequest.trim().length === 0,
         onClick: handleGenerateOrReanalyse,
       };
@@ -1264,6 +1264,8 @@ export default function App() {
                   <motion.div key={`step3-${activeDraft.id}`} {...STEP_TRANSITION}>
                     <ExportStep
                       draft={activeDraft}
+                      onComposeEmail={() => setEmailModal({ open: true, tab: 'client' })}
+                      onOpenPresentation={() => setPresentationOpen(true)}
                       onToggleSection={(key: keyof ExportSectionPrefs) =>
                         updateActiveDraft((d) => ({
                           ...d,

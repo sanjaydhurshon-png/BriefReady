@@ -108,7 +108,7 @@ export function EmailComposerModal({
           >
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-center gap-2.5">
-                <Mail className="h-5 w-5 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
+                <Mail className="h-5 w-5 text-[#1E40AF] dark:text-[#60A5FA]" aria-hidden="true" />
                 <div>
                   <h2
                     id="email-composer-title"
@@ -220,7 +220,7 @@ export function EmailComposerModal({
               </button>
               <a
                 href={mailtoHref}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-400"
+                className="inline-flex items-center gap-1.5 rounded-md bg-[#1E40AF] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#1E3A8A] dark:bg-[#3B82F6] dark:text-[#0E1116] dark:hover:bg-[#60A5FA]"
               >
                 <ExternalLink className="h-4 w-4" aria-hidden="true" />
                 Open in mail app

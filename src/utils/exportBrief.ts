@@ -6,121 +6,100 @@ export function formatBriefAsText(draft: BriefDraft): string {
 
   lines.push(draft.title || 'Project Brief');
   lines.push('='.repeat(Math.max(12, (draft.title || 'Project Brief').length)));
-  lines.push('Rule-based draft — review before sharing.');
+  lines.push('Please review before sharing.');
   lines.push('');
 
-  if (inc.originalRequest) {
+  if (inc.originalRequest && draft.originalRequest.trim().length > 0) {
     lines.push('ORIGINAL CLIENT REQUEST');
     lines.push('-----------------------');
-    lines.push(draft.originalRequest || '(Empty)');
+    lines.push(draft.originalRequest);
     lines.push('');
   }
 
-  if (inc.confirmed) {
+  if (inc.confirmed && draft.confirmed.length > 0) {
     lines.push('CONFIRMED REQUIREMENTS');
     lines.push('----------------------');
-    if (draft.confirmed.length === 0) {
-      lines.push('None recorded.');
-    } else {
-      draft.confirmed.forEach((item) => {
-        const prefix = item.polarity === 'excluded' ? '[Excluded]' : '[Confirmed]';
-        const tag =
-          item.status === 'reviewer_added' && !item.confirmedWithClient
-            ? ' (Added by reviewer — confirm with client)'
-            : '';
-        lines.push(`- ${prefix} ${item.text}${tag}`);
-        if (item.source?.quote) {
-          lines.push(`  Source (line ${item.source.line}): "${item.source.quote}"`);
-        }
-      });
-    }
+    draft.confirmed.forEach((item) => {
+      const prefix = item.polarity === 'excluded' ? '[Excluded]' : '[Confirmed]';
+      const tag =
+        item.status === 'reviewer_added' && !item.confirmedWithClient
+          ? ' (Added — confirm with client)'
+          : '';
+      lines.push(`- ${prefix} ${item.text}${tag}`);
+      if (item.source?.quote) {
+        lines.push(`  Source (line ${item.source.line}): "${item.source.quote}"`);
+      }
+    });
     lines.push('');
   }
 
-  if (inc.unclear) {
+  if (inc.unclear && draft.unclear.length > 0) {
     lines.push('UNCLEAR WORDING');
     lines.push('---------------');
-    if (draft.unclear.length === 0) {
-      lines.push('No unclear wording flagged.');
-    } else {
-      draft.unclear.forEach((item) => {
-        lines.push(`- "${item.term}" — ${item.text}`);
-        if (item.source?.quote) {
-          lines.push(`  Source (line ${item.source.line}): "${item.source.quote}"`);
-        }
-        if (item.suggestedQuestion) {
-          lines.push(`  Clarify: ${item.suggestedQuestion}`);
-        }
-      });
-    }
+    draft.unclear.forEach((item) => {
+      lines.push(`- "${item.term}" — ${item.text}`);
+      if (item.source?.quote) {
+        lines.push(`  Source (line ${item.source.line}): "${item.source.quote}"`);
+      }
+      if (item.suggestedQuestion) {
+        lines.push(`  Clarify: ${item.suggestedQuestion}`);
+      }
+    });
     lines.push('');
   }
 
-  if (inc.missing) {
-    lines.push('MISSING DECISIONS & EXCLUSIONS');
-    lines.push('------------------------------');
-    if (draft.missing.length === 0) {
-      lines.push('No missing decisions recorded.');
-    } else {
-      draft.missing.forEach((item) => {
-        const label =
-          item.state === 'conflict'
-            ? '[Conflict]'
-            : item.state === 'explicitly_excluded'
-            ? '[Explicitly excluded]'
-            : item.state === 'resolved'
-            ? '[Resolved]'
-            : '[Not specified]';
-        lines.push(`- ${label} ${item.topic}: ${item.text}`);
-        if (item.conflictSources && item.conflictSources.length > 0) {
-          item.conflictSources.forEach((cs) => {
-            lines.push(`  Source (line ${cs.line}): "${cs.quote}"`);
-          });
-        } else if (item.source?.quote) {
-          lines.push(`  Source (line ${item.source.line}): "${item.source.quote}"`);
-        }
-        if (item.reviewerAnswer) {
-          lines.push(`  Reviewer answer (separate from client request): ${item.reviewerAnswer}`);
-        }
-      });
-    }
+  if (inc.missing && draft.missing.length > 0) {
+    lines.push('OPEN DECISIONS & CONFLICTS');
+    lines.push('--------------------------');
+    draft.missing.forEach((item) => {
+      const label =
+        item.state === 'conflict'
+          ? '[Conflict]'
+          : item.state === 'explicitly_excluded'
+          ? '[Explicitly excluded]'
+          : item.state === 'resolved'
+          ? '[Resolved]'
+          : '[Not specified]';
+      lines.push(`- ${label} ${item.topic}: ${item.text}`);
+      if (item.conflictSources && item.conflictSources.length > 0) {
+        item.conflictSources.forEach((cs) => {
+          lines.push(`  Source (line ${cs.line}): "${cs.quote}"`);
+        });
+      } else if (item.source?.quote) {
+        lines.push(`  Source (line ${item.source.line}): "${item.source.quote}"`);
+      }
+      if (item.reviewerAnswer) {
+        lines.push(`  Note: ${item.reviewerAnswer}`);
+      }
+    });
     lines.push('');
   }
 
-  if (inc.deliverables) {
-    lines.push('PROPOSED DELIVERABLES');
-    lines.push('---------------------');
-    lines.push('(Checked boxes indicate task progress, not client approval.)');
+  if (inc.deliverables && draft.deliverables.length > 0) {
+    lines.push('PLANNED DELIVERABLES');
+    lines.push('--------------------');
     const stated = draft.deliverables.filter((d) => d.group === 'stated');
     const proposed = draft.deliverables.filter((d) => d.group === 'proposed');
 
-    if (stated.length === 0 && proposed.length === 0) {
-      lines.push('No deliverables listed.');
-    } else {
-      stated.forEach((d) => {
+    stated.forEach((d) => {
+      lines.push(`- [${d.checked ? 'x' : ' '}] ${d.text}`);
+    });
+    if (proposed.length > 0) {
+      if (stated.length > 0) lines.push('');
+      lines.push('Proposed — needs client approval:');
+      proposed.forEach((d) => {
         lines.push(`- [${d.checked ? 'x' : ' '}] ${d.text}`);
       });
-      if (proposed.length > 0) {
-        lines.push('');
-        lines.push('Proposed — needs client approval:');
-        proposed.forEach((d) => {
-          lines.push(`- [${d.checked ? 'x' : ' '}] ${d.text}`);
-        });
-      }
     }
     lines.push('');
   }
 
-  if (inc.questions) {
+  if (inc.questions && draft.questions.length > 0) {
     lines.push('CLIENT QUESTIONS');
     lines.push('----------------');
-    if (draft.questions.length === 0) {
-      lines.push('No questions listed.');
-    } else {
-      draft.questions.forEach((q, idx) => {
-        lines.push(`${idx + 1}. ${q.text}`);
-      });
-    }
+    draft.questions.forEach((q, idx) => {
+      lines.push(`${idx + 1}. ${q.text}`);
+    });
     lines.push('');
   }
 
@@ -133,11 +112,11 @@ export function formatBriefAsMarkdown(draft: BriefDraft): string {
 
   lines.push(`# ${draft.title || 'Project Brief'}`);
   lines.push('');
-  lines.push('> Rule-based draft — review before sharing.');
+  lines.push('> Please review before sharing.');
   lines.push('');
 
-  if (inc.originalRequest) {
-    const content = draft.originalRequest || '(Empty)';
+  if (inc.originalRequest && draft.originalRequest.trim().length > 0) {
+    const content = draft.originalRequest;
     // Dynamic fence length prevents embedded backtick runs from breaking out of the code block
     const backtickRuns = content.match(/`+/g);
     const maxRun = backtickRuns ? Math.max(...backtickRuns.map((r) => r.length)) : 0;
@@ -150,113 +129,91 @@ export function formatBriefAsMarkdown(draft: BriefDraft): string {
     lines.push('');
   }
 
-  if (inc.confirmed) {
+  if (inc.confirmed && draft.confirmed.length > 0) {
     lines.push('## Confirmed requirements');
     lines.push('');
-    if (draft.confirmed.length === 0) {
-      lines.push('_None recorded._');
-    } else {
-      draft.confirmed.forEach((item) => {
-        const badge = item.polarity === 'excluded' ? '**[Excluded]**' : '**[Confirmed]**';
-        const tag =
-          item.status === 'reviewer_added' && !item.confirmedWithClient
-            ? ' _(Added by reviewer — confirm with client)_'
-            : '';
-        lines.push(`- ${badge} ${item.text}${tag}`);
-        if (item.source?.quote) {
-          lines.push(`  > Line ${item.source.line}: "${item.source.quote}"`);
-        }
-      });
-    }
+    draft.confirmed.forEach((item) => {
+      const badge = item.polarity === 'excluded' ? '**[Excluded]**' : '**[Confirmed]**';
+      const tag =
+        item.status === 'reviewer_added' && !item.confirmedWithClient
+          ? ' _(Added — confirm with client)_'
+          : '';
+      lines.push(`- ${badge} ${item.text}${tag}`);
+      if (item.source?.quote) {
+        lines.push(`  > Line ${item.source.line}: "${item.source.quote}"`);
+      }
+    });
     lines.push('');
   }
 
-  if (inc.unclear) {
+  if (inc.unclear && draft.unclear.length > 0) {
     lines.push('## Unclear wording');
     lines.push('');
-    if (draft.unclear.length === 0) {
-      lines.push('_No unclear wording flagged._');
-    } else {
-      draft.unclear.forEach((item) => {
-        lines.push(`- **"${item.term}"** — ${item.text}`);
-        if (item.source?.quote) {
-          lines.push(`  > Line ${item.source.line}: "${item.source.quote}"`);
-        }
-        if (item.suggestedQuestion) {
-          lines.push(`  - _Clarify:_ ${item.suggestedQuestion}`);
-        }
-      });
-    }
+    draft.unclear.forEach((item) => {
+      lines.push(`- **"${item.term}"** — ${item.text}`);
+      if (item.source?.quote) {
+        lines.push(`  > Line ${item.source.line}: "${item.source.quote}"`);
+      }
+      if (item.suggestedQuestion) {
+        lines.push(`  - _Clarify:_ ${item.suggestedQuestion}`);
+      }
+    });
     lines.push('');
   }
 
-  if (inc.missing) {
-    lines.push('## Missing decisions & exclusions');
+  if (inc.missing && draft.missing.length > 0) {
+    lines.push('## Open decisions & conflicts');
     lines.push('');
-    if (draft.missing.length === 0) {
-      lines.push('_No missing decisions recorded._');
-    } else {
-      draft.missing.forEach((item) => {
-        const badge =
-          item.state === 'conflict'
-            ? '**[Conflict]**'
-            : item.state === 'explicitly_excluded'
-            ? '**[Explicitly excluded]**'
-            : item.state === 'resolved'
-            ? '**[Resolved]**'
-            : '**[Not specified]**';
-        lines.push(`- ${badge} **${item.topic}:** ${item.text}`);
-        if (item.conflictSources && item.conflictSources.length > 0) {
-          item.conflictSources.forEach((cs) => {
-            lines.push(`  > Line ${cs.line}: "${cs.quote}"`);
-          });
-        } else if (item.source?.quote) {
-          lines.push(`  > Line ${item.source.line}: "${item.source.quote}"`);
-        }
-        if (item.reviewerAnswer) {
-          lines.push(`  - _Reviewer answer:_ ${item.reviewerAnswer}`);
-        }
-      });
-    }
+    draft.missing.forEach((item) => {
+      const badge =
+        item.state === 'conflict'
+          ? '**[Conflict]**'
+          : item.state === 'explicitly_excluded'
+          ? '**[Explicitly excluded]**'
+          : item.state === 'resolved'
+          ? '**[Resolved]**'
+          : '**[Not specified]**';
+      lines.push(`- ${badge} **${item.topic}:** ${item.text}`);
+      if (item.conflictSources && item.conflictSources.length > 0) {
+        item.conflictSources.forEach((cs) => {
+          lines.push(`  > Line ${cs.line}: "${cs.quote}"`);
+        });
+      } else if (item.source?.quote) {
+        lines.push(`  > Line ${item.source.line}: "${item.source.quote}"`);
+      }
+      if (item.reviewerAnswer) {
+        lines.push(`  - _Note:_ ${item.reviewerAnswer}`);
+      }
+    });
     lines.push('');
   }
 
-  if (inc.deliverables) {
-    lines.push('## Proposed deliverables');
-    lines.push('');
-    lines.push('_Checked boxes indicate task progress, not client approval._');
+  if (inc.deliverables && draft.deliverables.length > 0) {
+    lines.push('## Planned deliverables');
     lines.push('');
     const stated = draft.deliverables.filter((d) => d.group === 'stated');
     const proposed = draft.deliverables.filter((d) => d.group === 'proposed');
 
-    if (stated.length === 0 && proposed.length === 0) {
-      lines.push('_No deliverables listed._');
-    } else {
-      stated.forEach((d) => {
+    stated.forEach((d) => {
+      lines.push(`- [${d.checked ? 'x' : ' '}] ${d.text}`);
+    });
+    if (proposed.length > 0) {
+      if (stated.length > 0) lines.push('');
+      lines.push('### Proposed — needs client approval');
+      lines.push('');
+      proposed.forEach((d) => {
         lines.push(`- [${d.checked ? 'x' : ' '}] ${d.text}`);
       });
-      if (proposed.length > 0) {
-        lines.push('');
-        lines.push('### Proposed — needs client approval');
-        lines.push('');
-        proposed.forEach((d) => {
-          lines.push(`- [${d.checked ? 'x' : ' '}] ${d.text}`);
-        });
-      }
     }
     lines.push('');
   }
 
-  if (inc.questions) {
+  if (inc.questions && draft.questions.length > 0) {
     lines.push('## Client questions');
     lines.push('');
-    if (draft.questions.length === 0) {
-      lines.push('_No questions listed._');
-    } else {
-      draft.questions.forEach((q, idx) => {
-        lines.push(`${idx + 1}. ${q.text}`);
-      });
-    }
+    draft.questions.forEach((q, idx) => {
+      lines.push(`${idx + 1}. ${q.text}`);
+    });
     lines.push('');
   }
 

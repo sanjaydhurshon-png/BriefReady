@@ -55,7 +55,7 @@ export function PresentationModal({ open, draft, readiness, onClose }: Presentat
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 flex flex-col bg-[#0B1120] text-slate-100"
+          className="fixed inset-0 z-50 flex flex-col bg-[#0E1116] text-[#F1F3F5]"
           role="dialog"
           aria-modal="true"
           aria-label="Brief presentation mode"
@@ -289,7 +289,7 @@ export function PresentationModal({ open, draft, readiness, onClose }: Presentat
             <button
               type="button"
               onClick={() => (slide === SLIDES.length - 1 ? onClose() : go(slide + 1))}
-              className="inline-flex items-center gap-2 rounded-lg bg-indigo-500 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-400"
+              className="inline-flex items-center gap-2 rounded-md bg-[#3B82F6] px-4 py-2 text-sm font-medium text-[#0E1116] hover:bg-[#60A5FA]"
             >
               {slide === SLIDES.length - 1 ? 'Done' : 'Next'}
               {slide < SLIDES.length - 1 && <ArrowRight className="h-4 w-4" aria-hidden="true" />}

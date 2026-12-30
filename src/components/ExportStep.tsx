@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ArrowLeft, Check, Copy, Download, Info, Printer } from 'lucide-react';
+import { ArrowLeft, Check, Copy, Download, Info, Mail, Presentation, Printer } from 'lucide-react';
 import { BriefDraft, ExportSectionPrefs } from '../types/brief';
 import {
   downloadFile,
@@ -15,6 +15,8 @@ interface ExportStepProps {
   onToggleSection: (key: keyof ExportSectionPrefs) => void;
   onBackToReview: () => void;
   onCopyFullBrief: (formatted: string) => Promise<boolean>;
+  onComposeEmail?: () => void;
+  onOpenPresentation?: () => void;
 }
 
 const FORMAT_META: Record<ExportFormat, { label: string; short: string; ext: ExportFormat; mime: string }> = {
@@ -37,6 +39,8 @@ export function ExportStep({
   onToggleSection,
   onBackToReview,
   onCopyFullBrief,
+  onComposeEmail,
+  onOpenPresentation,
 }: ExportStepProps) {
   const [copiedJustNow, setCopiedJustNow] = useState(false);
   const [format, setFormat] = useState<ExportFormat>('txt');
@@ -111,7 +115,7 @@ export function ExportStep({
                     type="checkbox"
                     checked={draft.exportSections[key]}
                     onChange={() => onToggleSection(key)}
-                    className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 accent-indigo-600 dark:border-slate-600"
+                    className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 accent-[#1E40AF] dark:border-slate-600"
                   />
                   <span className="min-w-0">
                     <span className="block text-sm font-medium text-slate-900 dark:text-slate-100">
@@ -164,11 +168,36 @@ export function ExportStep({
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-800 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-[#E2E0D8] bg-[#F7F6F2] px-4 py-2 text-xs font-medium text-[#14181F] transition-colors hover:bg-[#EFEDE6] dark:border-[#262C38] dark:bg-[#1C2230] dark:text-[#F1F3F5] dark:hover:bg-[#262C38]"
             >
-              <Printer className="h-4 w-4" aria-hidden="true" />
+              <Printer className="h-3.5 w-3.5" aria-hidden="true" />
               Print / Save PDF
             </button>
+
+            {(onComposeEmail || onOpenPresentation) && (
+              <div className="grid grid-cols-2 gap-2 pt-1">
+                {onComposeEmail && (
+                  <button
+                    type="button"
+                    onClick={onComposeEmail}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-md border border-[#E2E0D8] bg-white px-2.5 py-2 text-xs font-medium text-[#14181F] transition-colors hover:bg-[#EFEDE6] dark:border-[#262C38] dark:bg-[#151922] dark:text-[#F1F3F5] dark:hover:bg-[#1C2230]"
+                  >
+                    <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+                    Draft email
+                  </button>
+                )}
+                {onOpenPresentation && (
+                  <button
+                    type="button"
+                    onClick={onOpenPresentation}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-md border border-[#E2E0D8] bg-white px-2.5 py-2 text-xs font-medium text-[#14181F] transition-colors hover:bg-[#EFEDE6] dark:border-[#262C38] dark:bg-[#151922] dark:text-[#F1F3F5] dark:hover:bg-[#1C2230]"
+                  >
+                    <Presentation className="h-3.5 w-3.5" aria-hidden="true" />
+                    Present
+                  </button>
+                )}
+              </div>
+            )}
           </div>
 
           <p className="mt-4 flex items-start gap-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400">

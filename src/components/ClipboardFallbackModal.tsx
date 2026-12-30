@@ -66,7 +66,7 @@ export function ClipboardFallbackModal({ open, title, text, onClose }: Clipboard
           readOnly
           value={text}
           aria-label="Selectable text to copy"
-          className="mt-4 h-64 w-full resize-y rounded-lg border border-slate-200 bg-slate-50 p-3 font-mono text-xs leading-relaxed text-slate-800 dark:border-slate-700 dark:bg-[#0B1120] dark:text-slate-200"
+          className="mt-4 h-64 w-full resize-y rounded-md border border-[#E2E0D8] bg-[#F7F6F2] p-3 font-mono text-xs leading-relaxed text-[#14181F] dark:border-[#262C38] dark:bg-[#0E1116] dark:text-[#F1F3F5]"
           onFocus={(e) => e.currentTarget.select()}
         />
 
@@ -84,7 +84,7 @@ export function ClipboardFallbackModal({ open, title, text, onClose }: Clipboard
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-400"
+            className="rounded-md bg-[#1E40AF] px-4 py-2 text-sm font-medium text-white hover:bg-[#1E3A8A] dark:bg-[#3B82F6] dark:text-[#0E1116] dark:hover:bg-[#60A5FA]"
           >
             Done
           </button>

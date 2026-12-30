@@ -181,7 +181,7 @@ export function QuestionsPanel({
         <button
           type="submit"
           disabled={!newQuestion.trim()}
-          className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#0F172A] px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-[#1E293B] disabled:opacity-40 dark:bg-indigo-500 dark:hover:bg-indigo-400"
+          className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-md bg-[#1E40AF] px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-[#1E3A8A] disabled:opacity-40 dark:bg-[#3B82F6] dark:text-[#0E1116] dark:hover:bg-[#60A5FA]"
         >
           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
           Add
