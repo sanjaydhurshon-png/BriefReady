@@ -100,14 +100,11 @@ export function RequestInputStep({
     <div className="br-step-enter mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-mono text-xs text-slate-500 tabular-nums dark:text-slate-400">
-            01 — Paste request
-          </p>
-          <h1 className="mt-1.5 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl dark:text-slate-50">
+          <h1 className="text-2xl font-semibold tracking-tight text-[#14181F] sm:text-3xl dark:text-[#F1F3F5]">
             Original client request
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-            Paste a chat message, email, or call note exactly as the client wrote it. Line breaks and wording are preserved verbatim so every extracted item can link back to its quote.
+            Paste a chat message, email, or call note exactly as written. Every extracted item stays linked to its exact line and quote.
           </p>
         </div>
 
@@ -382,7 +379,7 @@ export function RequestInputStep({
           type="button"
           onClick={handleGenerateClick}
           disabled={isBlank}
-          className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-45 dark:bg-indigo-500 dark:hover:bg-indigo-400"
+          className="inline-flex items-center gap-2 rounded-md bg-[#1E40AF] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#1E3A8A] disabled:cursor-not-allowed disabled:opacity-45 dark:bg-[#3B82F6] dark:text-[#0E1116] dark:hover:bg-[#60A5FA]"
         >
           {hasAnalyzed ? 'Reanalyse draft' : 'Generate draft'}
           <ArrowRight className="h-4 w-4" aria-hidden="true" />

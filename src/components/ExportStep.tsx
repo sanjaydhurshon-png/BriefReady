@@ -59,14 +59,11 @@ export function ExportStep({
     <div className="br-step-enter mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
       <div className="flex flex-wrap items-end justify-between gap-4 no-print">
         <div>
-          <p className="font-mono text-xs text-slate-500 tabular-nums dark:text-slate-400">
-            03 — Copy and share
-          </p>
-          <h1 className="mt-1.5 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl dark:text-slate-50">
+          <h1 className="text-2xl font-semibold tracking-tight text-[#14181F] sm:text-3xl dark:text-[#F1F3F5]">
             Preview and export brief
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-            Select sections and format, then copy, download as `.txt`, `.md`, or `.json`, or print to PDF.
+            Choose sections and format, then copy, download as .txt, .md, or .json, or print to PDF.
           </p>
         </div>
 
@@ -133,7 +130,7 @@ export function ExportStep({
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-400"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#1E40AF] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#1E3A8A] dark:bg-[#3B82F6] dark:text-[#0E1116] dark:hover:bg-[#60A5FA]"
             >
               {copiedJustNow ? (
                 <>

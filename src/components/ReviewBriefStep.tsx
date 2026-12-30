@@ -254,9 +254,9 @@ export function ReviewBriefStep({
         <button
           type="button"
           onClick={onGoToExport}
-          className="text-xs font-medium text-indigo-700 underline-offset-4 hover:underline dark:text-indigo-300"
+          className="text-xs font-medium text-[#1E40AF] underline-offset-4 hover:underline dark:text-[#60A5FA]"
         >
-          Preview and copy brief →
+          Preview and copy brief
         </button>
       </div>
 

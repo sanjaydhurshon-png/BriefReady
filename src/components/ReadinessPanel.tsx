@@ -8,81 +8,72 @@ interface ReadinessPanelProps {
   onOpenPresentation: () => void;
 }
 
-const RADIUS = 32;
-const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
-
 export function ReadinessPanel({
   readiness,
   onComposeEmail,
   onOpenPresentation,
 }: ReadinessPanelProps) {
-  const dashOffset = CIRCUMFERENCE * (1 - readiness.score / 100);
-
-  const strokeColor =
+  const barColor =
     readiness.tone === 'green'
-      ? 'stroke-emerald-600 dark:stroke-emerald-400'
+      ? 'bg-[#166534] dark:bg-[#4ADE80]'
       : readiness.tone === 'amber'
-      ? 'stroke-amber-500 dark:stroke-amber-400'
-      : 'stroke-[#C94A38] dark:stroke-[#F48371]';
+      ? 'bg-[#B45309] dark:bg-[#F0B45A]'
+      : 'bg-[#B83B28] dark:bg-[#F28473]';
 
-  const labelColor =
+  const statusColor =
     readiness.tone === 'green'
-      ? 'text-emerald-800 dark:text-emerald-400'
+      ? 'text-[#166534] dark:text-[#4ADE80]'
       : readiness.tone === 'amber'
-      ? 'text-amber-800 dark:text-amber-400'
-      : 'text-[#C94A38] dark:text-[#F48371]';
+      ? 'text-[#9A5B13] dark:text-[#F0B45A]'
+      : 'text-[#B83B28] dark:text-[#F28473]';
 
   return (
     <motion.section
-      initial={{ opacity: 0, y: 10 }}
+      initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ type: 'spring', stiffness: 320, damping: 30 }}
-      className="mb-5 rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#131D31]"
+      transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+      className="mb-5 border border-[#E2E0D8] bg-[#FFFFFF] dark:border-[#262C38] dark:bg-[#151922]"
       aria-label="Scope readiness summary"
     >
-      <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-        <div className="flex items-center gap-4">
-          {/* Spring-animated radial progress ring */}
-          <div className="relative h-20 w-20 shrink-0">
-            <svg className="h-20 w-20 -rotate-90" viewBox="0 0 80 80" aria-hidden="true">
-              <circle
-                cx="40"
-                cy="40"
-                r={RADIUS}
-                fill="none"
-                strokeWidth="7"
-                className="stroke-slate-200/80 dark:stroke-slate-800"
-              />
-              <motion.circle
-                cx="40"
-                cy="40"
-                r={RADIUS}
-                fill="none"
-                strokeWidth="7"
-                strokeLinecap="round"
-                strokeDasharray={CIRCUMFERENCE}
-                initial={{ strokeDashoffset: CIRCUMFERENCE }}
-                animate={{ strokeDashoffset: dashOffset }}
-                transition={{ type: 'spring', stiffness: 90, damping: 18 }}
-                className={strokeColor}
-              />
-            </svg>
-            <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className="font-mono text-lg font-semibold leading-none text-slate-900 tabular-nums dark:text-slate-50">
+      <div className="flex flex-col gap-4 px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
+          {/* Score readout + horizontal progress meter */}
+          <div className="w-full shrink-0 sm:w-44">
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="font-display text-2xl font-bold leading-none text-[#14181F] tabular-nums dark:text-[#F1F3F5]">
                 {readiness.score}
+                <span className="ml-0.5 text-xs font-normal text-slate-500 dark:text-slate-400">
+                  / 100
+                </span>
               </span>
-              <span className="mt-0.5 text-[10px] text-slate-500 dark:text-slate-400">/ 100</span>
+              <span className={`text-xs font-semibold ${statusColor}`}>
+                {readiness.label}
+              </span>
+            </div>
+            <div
+              className="mt-2 h-1.5 w-full overflow-hidden bg-[#EFEDE6] dark:bg-[#262C38]"
+              role="progressbar"
+              aria-valuenow={readiness.score}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label="Scope readiness score"
+            >
+              <motion.div
+                initial={{ width: 0 }}
+                animate={{ width: `${readiness.score}%` }}
+                transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                className={`h-full ${barColor}`}
+              />
             </div>
           </div>
 
+          <div className="hidden h-10 w-px shrink-0 bg-[#E2E0D8] sm:block dark:bg-[#262C38]" aria-hidden="true" />
+
           <div className="min-w-0">
-            <p className={`text-xs font-semibold ${labelColor}`}>
-              Scope readiness · {readiness.label}
-            </p>
-            <p className="mt-1 max-w-xl text-sm leading-snug text-slate-800 dark:text-slate-100">
+            <p className="max-w-2xl text-sm leading-snug text-[#14181F] dark:text-[#F1F3F5]">
               {readiness.summary}
             </p>
-            <p className="mt-1 font-mono text-[11px] text-slate-500 tabular-nums dark:text-slate-400">
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
               {readiness.formulaNote}
             </p>
           </div>
@@ -92,7 +83,7 @@ export function ReadinessPanel({
           <button
             type="button"
             onClick={onComposeEmail}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-medium text-slate-800 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+            className="inline-flex items-center gap-1.5 rounded-md border border-[#E2E0D8] bg-[#F7F6F2] px-3.5 py-2 text-xs font-medium text-[#14181F] transition-colors hover:bg-[#EFEDE6] dark:border-[#262C38] dark:bg-[#1C2230] dark:text-[#F1F3F5] dark:hover:bg-[#262C38]"
           >
             <Mail className="h-3.5 w-3.5" aria-hidden="true" />
             Draft client email
@@ -100,7 +91,7 @@ export function ReadinessPanel({
           <button
             type="button"
             onClick={onOpenPresentation}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F172A] px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-[#1E293B] dark:bg-indigo-500 dark:hover:bg-indigo-400"
+            className="inline-flex items-center gap-1.5 rounded-md bg-[#14181F] px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-[#262C38] dark:bg-[#3B82F6] dark:text-[#0E1116] dark:hover:bg-[#60A5FA]"
           >
             <Presentation className="h-3.5 w-3.5" aria-hidden="true" />
             Present brief
@@ -109,18 +100,18 @@ export function ReadinessPanel({
       </div>
 
       {readiness.signals.length > 0 && (
-        <div className="mt-4 grid grid-cols-1 gap-2 border-t border-slate-200/80 pt-3.5 sm:grid-cols-2 lg:grid-cols-3 dark:border-slate-800">
+        <div className="grid grid-cols-1 gap-3 border-t border-[#E2E0D8] bg-[#F7F6F2]/60 px-5 py-3 sm:grid-cols-2 lg:grid-cols-3 dark:border-[#262C38] dark:bg-[#0E1116]/40">
           {readiness.signals.slice(0, 3).map((sig) => (
             <div key={sig.id} className="flex items-start gap-2 text-xs">
               {sig.severity === 'green' ? (
-                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
+                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#166534] dark:text-[#4ADE80]" aria-hidden="true" />
               ) : sig.severity === 'amber' ? (
-                <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+                <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#9A5B13] dark:text-[#F0B45A]" aria-hidden="true" />
               ) : (
-                <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#C94A38] dark:text-[#F48371]" aria-hidden="true" />
+                <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#B83B28] dark:text-[#F28473]" aria-hidden="true" />
               )}
               <div className="min-w-0">
-                <p className="font-medium text-slate-900 dark:text-slate-100">{sig.title}</p>
+                <p className="font-medium text-[#14181F] dark:text-[#F1F3F5]">{sig.title}</p>
                 <p className="text-slate-500 dark:text-slate-400">{sig.detail}</p>
               </div>
             </div>

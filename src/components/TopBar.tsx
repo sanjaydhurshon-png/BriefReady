@@ -41,7 +41,7 @@ export function TopBar({
   };
 
   return (
-    <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-slate-200/90 bg-[#FAF9F6]/95 px-4 backdrop-blur-sm sm:px-6 dark:border-slate-800 dark:bg-[#0B1120]/95">
+    <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-[#E2E0D8] bg-[#F7F6F2]/95 px-4 backdrop-blur-sm sm:px-6 dark:border-[#262C38] dark:bg-[#0E1116]/95">
       <div className="flex min-w-0 flex-1 items-center gap-3">
         <button
           type="button"
@@ -67,7 +67,7 @@ export function TopBar({
                 setEditing(false);
               }
             }}
-            className="min-w-0 max-w-xs flex-1 rounded-md border border-indigo-500 bg-white px-2.5 py-1 text-sm font-semibold text-slate-900 outline-none dark:bg-[#131D31] dark:text-slate-50"
+            className="min-w-0 max-w-xs flex-1 rounded-md border border-[#1E40AF] bg-white px-2.5 py-1 text-sm font-semibold text-[#14181F] outline-none dark:border-[#60A5FA] dark:bg-[#151922] dark:text-[#F1F3F5]"
           />
         ) : (
           <button
@@ -84,20 +84,19 @@ export function TopBar({
         )}
 
         <span
-          className="hidden shrink-0 items-center gap-1.5 text-xs text-slate-500 md:inline-flex dark:text-slate-400"
+          className="hidden shrink-0 items-center gap-1.5 border-l border-[#E2E0D8] pl-3 text-xs text-slate-500 md:inline-flex dark:border-[#262C38] dark:text-slate-400"
           aria-live="polite"
         >
-          <span aria-hidden="true">·</span>
           {saveState === 'saving' ? (
             <>
               <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
               Saving…
             </>
           ) : saveState === 'error' ? (
-            <span className="text-[#C94A38] dark:text-[#F48371]">Storage full</span>
+            <span className="text-[#B83B28] dark:text-[#F28473]">Storage full</span>
           ) : (
             <>
-              <Check className="h-3 w-3 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
+              <Check className="h-3 w-3 text-[#166534] dark:text-[#4ADE80]" aria-hidden="true" />
               Saved
             </>
           )}
@@ -142,7 +141,7 @@ export function TopBar({
           type="button"
           onClick={onPrimaryAction}
           disabled={primaryDisabled}
-          className="whitespace-nowrap shrink-0 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-45 sm:px-4 sm:text-sm dark:bg-indigo-500 dark:hover:bg-indigo-400"
+          className="whitespace-nowrap shrink-0 rounded-md bg-[#1E40AF] px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-[#1E3A8A] disabled:cursor-not-allowed disabled:opacity-45 sm:px-4 sm:text-sm dark:bg-[#3B82F6] dark:text-[#0E1116] dark:hover:bg-[#60A5FA]"
         >
           {primaryLabel}
         </button>
