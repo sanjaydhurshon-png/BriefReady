@@ -42,7 +42,7 @@
     ]
   },
   "firestore": {
-    "database": "ai-studio-briefready-f06d2bd5-4abd-4d69-88eb-e010b5977c67",
+    "database": "(default)",
     "rules": "firestore.rules"
   }
 }
