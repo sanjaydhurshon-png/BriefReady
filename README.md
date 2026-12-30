@@ -1,8 +1,8 @@
 # BriefReady
 
-BriefReady is a local, browser-based project brief workspace for freelancers and small teams. It turns a single pasted client request into an editable, evidence-backed brief — separating explicit statements from vague wording, exclusions, conflicts, and open decisions.
+BriefReady is an evidence-backed project brief workspace for freelancers and small teams. It turns pasted client requests, email threads, or uploaded `.txt`/`.md` notes into an editable brief — separating explicit statements from vague wording, exclusions, conflicts, and open decisions.
 
-No API keys, accounts, paid services, or external servers are required.
+Core analysis works 100% locally in your browser with zero API keys or accounts required. Optional **Firebase Google sign-in / Firestore cloud sync** and optional **server-side Gemini AI enhancement** are built in when you want them.
 
 ## Running locally
 
@@ -11,41 +11,46 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:3000` in your browser. To build for production:
+Open `http://localhost:3000` in your browser.
 
-```bash
-npm run build
-```
+### Scripts
+
+- `npm run dev` — Start the Vite frontend dev server on port 3000 (proxies `/api/*` to `http://localhost:3001`)
+- `npm run server` — Start the optional Express + Gemini API server on port 3001
+- `npm test` — Run the Vitest unit test suite (analyzer, quote verifier, readiness, exports, thread formatter)
+- `npm run lint` — Type-check with `tsc --noEmit`
+- `npm run build` — Build for production
+
+## Optional AI Enhancement (Hybrid Mode)
+
+By default, BriefReady runs its fast, deterministic rule-based engine in the browser. To enable the opt-in **Enhance with AI** button in Step 02:
+
+1. Copy `.env.example` to `.env` and set `GEMINI_API_KEY`.
+2. Start the API server in a second terminal with `npm run server`.
+3. Every AI-returned requirement, unclear phrase, and conflict is **strictly verified verbatim** against your original request (`originalRequest.slice(start, end) === quote`) on both the server and client. Ungrounded items are automatically rejected.
 
 ## Architecture
 
-- `src/engine/analyzer.ts` — Pure TypeScript, rule-based text analysis engine (no UI dependencies).
-- `src/components/RequestInputStep.tsx` — Step 01: Paste request, samples, character count, validation.
-- `src/components/ReviewBriefStep.tsx` — Step 02: Split-screen evidence viewer and editable brief sections.
-- `src/components/DeliverablesPanel.tsx` — Editable stated vs. proposed deliverables checklist.
-- `src/components/QuestionsPanel.tsx` — Editable, reorderable, deduplicated client questions list.
-- `src/components/ExportStep.tsx` — Step 03: Live preview, section selection, copy and `.txt` download.
-- `src/storage/draftStorage.ts` — Browser `localStorage` draft persistence and theme preference.
-- `src/utils/exportBrief.ts` — Plain-text formatter, safe clipboard copy, and file download helpers.
+- `src/engine/analyzer.ts` — Pure TypeScript, deterministic rule-based analysis engine.
+- `src/utils/quoteVerifier.ts` — Shared verbatim quote verification utility used by client and server.
+- `src/utils/threadFormatter.ts` — Multi-message client thread formatter preserving exact offsets.
+- `src/utils/exportBrief.ts` — Plain-text (`.txt`), Markdown (`.md`), and structured JSON (`.json`) formatters plus clipboard/download helpers.
+- `src/utils/readiness.ts` — Transparent scope readiness calculator.
+- `src/services/aiEnhance.ts` — Optional Gemini API client with strict client-side quote verification.
+- `server.ts` — Lightweight Express backend (`/api/health`, `/api/enhance`) using `@google/genai`.
+- `src/components/RequestInputStep.tsx` — Step 01: Single paste, `.txt`/`.md` upload, multi-message thread mode, and samples.
+- `src/components/ReviewBriefStep.tsx` — Step 02: Split-screen evidence viewer, optional AI assist banner, and editable brief sections.
+- `src/components/ExportStep.tsx` — Step 03: Live preview with `.txt`, `.md`, `.json`, and Print/PDF export.
+- `src/components/GuestImportBanner.tsx` — Non-destructive prompt to import local guest drafts on Google sign-in.
+- `src/firebase/` — Optional Firebase Auth & Firestore cloud sync (guest mode uses `localStorage`).
 
-## Analysis rules
+## Persistence & Privacy
 
-1. **Verbatim source quotes**: Every extracted item stores its exact substring, character offsets (`start`, `end`), and 1-based line number so `originalRequest.slice(start, end) === quote`.
-2. **Explicit requirements only**: Only statements directly written in the request (project type, page count, named pages, stated features, content ownership, launch dates, acceptance criteria) are placed in Confirmed requirements.
-3. **Negation & exclusions**: Phrases such as `"No login required"` or `"No blog needed"` are classified as explicit exclusions — never as requested features.
-4. **Conflict detection**: When two or more distinct launch deadlines appear (or a feature is both requested and excluded), BriefReady flags a conflict and asks which applies instead of choosing silently. Content handoff dates are kept separate from launch dates.
-5. **Unclear wording**: Subjective adjectives and ambiguous timeline words (`modern`, `quickly`, `simple`, `user-friendly`, `asap`, `etc.`, etc.) are quoted exactly with an explanation and suggested question.
-6. **Needs review fallback**: Non-trivial statements that cannot be classified confidently — including HTML or script-like text — are placed under **Needs review** as plain text rather than guessed.
+- **Guest mode (local-first)**: Drafts stay in your browser's `localStorage` on this device and are never sent to external servers.
+- **Cloud sync (optional)**: Signing in with Google syncs briefs and immutable snapshots to your owner-scoped Firestore workspace. If local guest drafts exist when you sign in, BriefReady prompts you before importing them. Note that `firestore.rules` enforces `email_verified == true` for writes (automatically satisfied by Google Sign-In).
+- **Safe plain-text rendering**: Pasted text (including HTML or `<script>` snippets) is rendered strictly as plain text, never executable markup.
 
 ## Limitations
 
-- Analysis is deterministic and rule-based, not infallible. Always review the draft before sending it to a client.
-- Unusual phrasing, implied scope, or domain-specific jargon may land under **Needs review** instead of being automatically classified.
-- Relative date expressions outside common patterns (e.g., informal internal milestones) may require manual clarification.
-
-## Privacy
-
-- All processing happens locally inside your browser.
-- Pasted requests are never sent to external services or logged to the console.
-- Pasted text (including HTML or `<script>` snippets) is rendered strictly as plain text, never executable markup.
-- Drafts are saved in your browser's `localStorage` on this device and can be deleted anytime.
+- Deterministic rules and AI suggestions are drafts, not infallible. Always review before sharing with a client.
+- Unusual phrasing or domain-specific jargon may land under **Needs review** for manual triage.
