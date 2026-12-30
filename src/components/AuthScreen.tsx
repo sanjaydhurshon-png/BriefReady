@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { signInWithPopup, User } from 'firebase/auth';
-import { Loader2, Lock, Moon, Sun } from 'lucide-react';
+import { CheckCircle2, Loader2, Lock, Moon, Sun } from 'lucide-react';
 import { auth, googleProvider } from '../firebase/config';
 import { BrandMark } from './BrandMark';
 import { ThemeMode } from '../storage/draftStorage';
@@ -44,15 +44,19 @@ export function AuthScreen({
   onTryLiveDemo,
 }: AuthScreenProps) {
   const [isSigningIn, setIsSigningIn] = useState(false);
+  const [signedIn, setSignedIn] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const handleGoogleSignIn = async () => {
     setError(null);
+    setSignedIn(false);
     setIsSigningIn(true);
     try {
       const result = await signInWithPopup(auth, googleProvider);
+      setSignedIn(true);
       await onGoogleAuthenticated(result.user);
     } catch (err: unknown) {
+      setSignedIn(false);
       const code =
         err && typeof err === 'object' && 'code' in err ? String((err as { code?: unknown }).code) : '';
       if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
@@ -70,7 +74,7 @@ export function AuthScreen({
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F7F6F2] text-[#14181F] dark:bg-[#0E1116] dark:text-[#F1F3F5]">
+    <div className="flex min-h-[100dvh] flex-col bg-[#F7F6F2] text-[#14181F] dark:bg-[#0E1116] dark:text-[#F1F3F5]">
       <header className="mx-auto flex w-full max-w-5xl items-center justify-between px-6 py-5">
         <BrandMark />
         <button
@@ -96,7 +100,7 @@ export function AuthScreen({
             <button
               type="button"
               onClick={onTryLiveDemo}
-              className="flex w-full items-center justify-center rounded-md bg-[#1E40AF] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#1E3A8A] dark:bg-[#3B82F6] dark:text-[#0E1116] dark:hover:bg-[#60A5FA]"
+              className="flex min-h-[44px] w-full items-center justify-center rounded-md bg-[#1E40AF] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#1E3A8A] dark:bg-[#3B82F6] dark:text-[#0E1116] dark:hover:bg-[#60A5FA]"
             >
               Try an example
             </button>
@@ -104,16 +108,24 @@ export function AuthScreen({
 
           <button
             type="button"
-            disabled={isSigningIn}
+            disabled={isSigningIn || signedIn}
             onClick={handleGoogleSignIn}
-            className="flex w-full items-center justify-center gap-2.5 rounded-md border border-[#E2E0D8] bg-[#FFFFFF] px-4 py-2.5 text-sm font-medium text-[#14181F] transition-colors hover:bg-[#EFEDE6] disabled:cursor-not-allowed disabled:opacity-60 dark:border-[#262C38] dark:bg-[#151922] dark:text-[#F1F3F5] dark:hover:bg-[#1C2230]"
+            className="flex min-h-[44px] w-full items-center justify-center gap-2.5 rounded-md border border-[#E2E0D8] bg-[#FFFFFF] px-4 py-2.5 text-sm font-medium text-[#14181F] transition-colors hover:bg-[#EFEDE6] disabled:cursor-not-allowed disabled:opacity-60 dark:border-[#262C38] dark:bg-[#151922] dark:text-[#F1F3F5] dark:hover:bg-[#1C2230]"
           >
-            {isSigningIn ? (
+            {signedIn ? (
+              <CheckCircle2 className="h-4 w-4 text-[#166534] dark:text-[#4ADE80]" aria-hidden="true" />
+            ) : isSigningIn ? (
               <Loader2 className="h-4 w-4 animate-spin text-[#1E40AF] dark:text-[#60A5FA]" aria-hidden="true" />
             ) : (
               <GoogleIcon />
             )}
-            <span>{isSigningIn ? 'Signing in…' : 'Sign in with Google'}</span>
+            <span>
+              {signedIn
+                ? 'Signed in — opening workspace…'
+                : isSigningIn
+                ? 'Signing in…'
+                : 'Sign in with Google'}
+            </span>
           </button>
 
           {error && (
@@ -125,7 +137,7 @@ export function AuthScreen({
           <button
             type="button"
             onClick={onContinueGuest}
-            className="flex w-full items-center justify-center py-2 text-sm font-medium text-slate-600 transition-colors hover:text-[#14181F] dark:text-slate-400 dark:hover:text-[#F1F3F5]"
+            className="flex min-h-[40px] w-full items-center justify-center py-2 text-sm font-medium text-slate-600 transition-colors hover:text-[#14181F] dark:text-slate-400 dark:hover:text-[#F1F3F5]"
           >
             Continue without signing in
           </button>
@@ -133,7 +145,7 @@ export function AuthScreen({
 
         <p className="mt-8 flex items-start gap-2 border-t border-[#E2E0D8] pt-5 text-xs leading-relaxed text-slate-500 dark:border-[#262C38] dark:text-slate-400">
           <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          <span>Your briefs stay private to your Google account when signed in, or on this device as a guest.</span>
+          <span>Guest drafts are saved locally on this device. Sign in with Google to save them to your account.</span>
         </p>
       </main>
     </div>
