@@ -6,11 +6,35 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Tests](https://img.shields.io/badge/tests-22%20passed%20(vitest)-166534?style=flat-square)](./src)
 
-An evidence-backed project brief workspace that converts raw client requests into structured, reviewable scope documents. Every extracted requirement, exclusion, ambiguity, and conflict stays linked to its exact verbatim source quote (`start`, `end`, `line`).
+Turns messy client emails into a verified scope brief, where every requirement, exclusion, and conflict links to the exact line it came from.
 
 - **Live App (Firebase Hosting):** https://briefready-htf-2026-28f9a.web.app
 - **AI API (Render):** https://briefready-api-19co.onrender.com/api/health
 - **Repository:** https://github.com/sanjaydhurshon-png/BriefReady
+- 
+---
+**##The problem**
+
+Client emails and call notes mix concrete requirements with vague words like modern, quickly, and simple, leave decisions unstated, hide exclusions, and sometimes contradict themselves on deadlines. Freelancers and small agencies usually discover these gaps mid-project, when scope creep has already cost 
+
+---
+
+**##What it does**
+
+Here is a real-style client message:
+
+  |Hi team, we need a modern landing page, launching quickly. Please include the booking form and a blog. Also, we need it live by March 3. Our launch     
+  |event is on February 20. We don't need payments for now.
+
+---
+
+**##BriefReady separates this into:**
+
+Confirmed requirements: booking form, blog
+Explicit exclusions: payments (a negation is never counted as a feature)
+Unclear wording: "modern," "quickly" → suggested question: What does "modern" look like? Do you have reference sites?
+Conflicting deadlines: launch by March 3 vs. event on February 20 → flagged with both quotes
+Scope Readiness: 0–100, with blockers listed
 
 ---
 
