@@ -22,10 +22,10 @@ Client emails and call notes mix concrete requirements with vague words like mod
 ## What it does
 
 Here is a real-style client message:
-
-  |Hi team, we need a modern landing page, launching quickly. Please include the booking form and a blog. Also, we need it live by March 3. Our launch     
-  |event is on February 20. We don't need payments for now.
-
+```text
+  Hi team, we need a modern landing page, launching quickly. Please include the booking form and a blog. Also, we need it live by March 3. Our launch     
+  event is on February 20. We don't need payments for now.
+```
 
 ## BriefReady separates this into:
 
@@ -262,7 +262,7 @@ npx firebase-tools deploy --only hosting,firestore:rules --project briefready-ht
 |---|---|
 | **Sasitharan K** (`ksasitharan69-a11y`) | Architecture, planning, and integration |
 | **Rahul A** (`x-rag-x`) | Backend development and API |
-| **Sampreeth G** (`sampreeth032`) | Frontend development, UI/UX, security hardening, and deployment |
+| **Sampreeth G** (`sampreethg`) | Frontend development, UI/UX, security hardening, and deployment |
 | **Sanjay Dhurshon** (`sanjaydhurshon-png`) | Requirement analysis, question generation, and documentation |
 
 ---
