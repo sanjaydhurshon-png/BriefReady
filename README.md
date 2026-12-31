@@ -11,24 +11,23 @@ Turns messy client emails into a verified scope brief, where every requirement, 
 - **Live App (Firebase Hosting):** https://briefready-htf-2026-28f9a.web.app
 - **AI API (Render):** https://briefready-api-19co.onrender.com/api/health
 - **Repository:** https://github.com/sanjaydhurshon-png/BriefReady
-- 
+  
 ---
-**##The problem**
+## The problem
 
 Client emails and call notes mix concrete requirements with vague words like modern, quickly, and simple, leave decisions unstated, hide exclusions, and sometimes contradict themselves on deadlines. Freelancers and small agencies usually discover these gaps mid-project, when scope creep has already cost 
 
 ---
 
-**##What it does**
+## What it does
 
 Here is a real-style client message:
 
   |Hi team, we need a modern landing page, launching quickly. Please include the booking form and a blog. Also, we need it live by March 3. Our launch     
   |event is on February 20. We don't need payments for now.
 
----
 
-**##BriefReady separates this into:**
+## BriefReady separates this into:
 
 Confirmed requirements: booking form, blog
 Explicit exclusions: payments (a negation is never counted as a feature)
